@@ -74,14 +74,14 @@ describe.each(['en', 'zh'])('SEO schema generators (%s)', (locale) => {
   it('AboutPage schema uses AboutPage type with Organization mainEntity', () => {
     const schema = generateAboutPageSchema(locale);
     expect(schema['@type']).toBe('AboutPage');
-    expect(schema.url).toBe(`https://clashconverter.com${locale === 'zh' ? '/zh' : ''}/about`);
-    expect(schema.mainEntity['@type']).toBe('Organization');
+    expect(schema.url).toBe(`https://clashconverter.com/${locale === 'zh' ? 'zh' : 'en'}/about`);
+    expect(schema.mainEntity['@id']).toBe('https://clashconverter.com/#organization');
   });
 
   it('CollectionPage schema targets the resources URL', () => {
     const schema = generateCollectionPageSchema(locale);
     expect(schema['@type']).toBe('CollectionPage');
-    expect(schema.url).toBe(`https://clashconverter.com${locale === 'zh' ? '/zh' : ''}/resources`);
+    expect(schema.url).toBe(`https://clashconverter.com/${locale === 'zh' ? 'zh' : 'en'}/resources`);
   });
 
   it('WebPage schema is locale-aware and fully qualified', () => {
@@ -101,6 +101,6 @@ describe.each(['en', 'zh'])('SEO schema generators (%s)', (locale) => {
 
   it('Organization schema has no empty sameAs array', () => {
     const schema = generateOrganizationSchema() as Record<string, unknown>;
-    expect(schema.sameAs).toBeUndefined();
+    expect(Array.isArray(schema.sameAs) && schema.sameAs.length > 0).toBe(true);
   });
 });

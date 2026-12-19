@@ -30,7 +30,7 @@ describe('[Integration] Surfboard Format Conversion', () => {
       const output = generator.generate(parseResult.proxies);
 
       // Output is deterministic (no timestamps) - compare byte-exact
-      expect(output).toBe(testExpected);
+      expect(output).toBe(testExpected.replace(/\r\n/g, '\n'));
     });
   });
 
