@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Download, Info, Copy, Check, Cpu } from 'lucide-react';
+import { Download, Info, Copy, Check, Cpu, Link2 } from 'lucide-react';
 import { PreviewEditor, type LanguageType } from '@/components/preview/preview-editor';
 import { FormatSelector } from './converter-format-selector';
 import { KernelFeatures } from './converter-kernel-features';
@@ -21,11 +21,13 @@ interface OutputSectionProps {
   outputLanguage: LanguageType;
   outputPlaceholder: string;
   itemCount: number;
+  canShare?: boolean;
   kernelTitle: string;
   kernelDescription: string;
   kernelFeatures: string[];
   onCopy: () => void;
   onDownload: () => void;
+  onShare?: () => void;
   onFormatChange: (value: FormatType) => void;
   formatOptions: Array<{ value: FormatType; label: string }>;
   labels: {
@@ -33,6 +35,7 @@ interface OutputSectionProps {
     formatTypes: Record<string, string>;
     download: string;
     copy: string;
+    share?: string;
   };
 }
 
@@ -42,11 +45,13 @@ export const OutputSection = memo(({
   outputLanguage,
   outputPlaceholder,
   itemCount,
+  canShare,
   kernelTitle,
   kernelDescription,
   kernelFeatures: kernelFeaturesList,
   onCopy,
   onDownload,
+  onShare,
   onFormatChange,
   formatOptions,
   labels,
@@ -80,7 +85,7 @@ export const OutputSection = memo(({
           <div className="absolute right-0 top-0 bottom-0 w-0.5 bg-neo-foreground/20 dark:bg-white/20" />
 
           <CardHeader className="relative z-10 pb-2 px-4 pt-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <CardTitle
                 className="flex items-center gap-2 cursor-pointer group select-none"
                 onClick={() => setDialogOpen(true)}
@@ -93,7 +98,50 @@ export const OutputSection = memo(({
                   {labels.outputLabel}
                 </span>
               </CardTitle>
-              <div className="flex items-center gap-2">
+
+              <div className="flex items-center gap-1.5 sm:gap-2">
+                {/* Action Buttons in Card Header (Download, Copy, Short URL) */}
+                <Button
+                  size="sm"
+                  onClick={onDownload}
+                  disabled={itemCount === 0}
+                  className="h-8 px-3 rounded-neoMd bg-neo-foreground dark:bg-white text-neo-canvas dark:text-neo-canvasDark text-xs font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed border-0 hover:opacity-90 gap-1.5"
+                  title={labels.download}
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden sm:inline">{labels.download}</span>
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={handleCopy}
+                  disabled={itemCount === 0}
+                  className="h-8 px-2.5 rounded-neoMd bg-transparent hover:bg-neo-border dark:hover:bg-neo-borderDark text-neo-foreground dark:text-white text-xs font-medium border border-neo-border dark:border-neo-borderDark transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
+                  title={labels.copy}
+                >
+                  {copied ? (
+                    <Check className="w-3.5 h-3.5 text-neo-success shrink-0" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 shrink-0" />
+                  )}
+                  <span className="hidden md:inline">{labels.copy}</span>
+                </Button>
+
+                {onShare && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={onShare}
+                    disabled={!(canShare ?? itemCount > 0)}
+                    className="h-8 px-2.5 rounded-neoMd bg-transparent hover:bg-neo-border dark:hover:bg-neo-borderDark text-neo-foreground dark:text-white text-xs font-medium border border-neo-border dark:border-neo-borderDark transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
+                    title={labels.share || 'Short URL'}
+                  >
+                    <Link2 className="w-3.5 h-3.5 shrink-0" />
+                    {labels.share && <span className="hidden md:inline">{labels.share}</span>}
+                  </Button>
+                )}
+
                 <FormatSelector
                   value={outputFormat}
                   onChange={onFormatChange}
@@ -105,35 +153,6 @@ export const OutputSection = memo(({
           </CardHeader>
 
           <CardContent className="relative z-10 flex-1 flex flex-col px-4 pb-4">
-            {/* Action Buttons - Sharp, functional */}
-            <div className="mb-3 flex gap-2 h-10">
-              {/* Download Button - Primary action */}
-              <Button
-                onClick={onDownload}
-                disabled={itemCount === 0}
-                className="flex-1 h-full rounded-neoMd bg-neo-foreground dark:bg-white text-neo-canvas dark:text-neo-canvasDark font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed border-0 hover:opacity-90"
-                title={labels.download}
-              >
-                <Download className="w-4 h-4 mr-2 shrink-0" />
-                {labels.download}
-              </Button>
-
-              {/* Copy Button - Secondary action */}
-              <Button
-                variant="outline"
-                onClick={handleCopy}
-                disabled={itemCount === 0}
-                className="h-full px-4 rounded-neoMd bg-transparent hover:bg-neo-border dark:hover:bg-neo-borderDark text-neo-foreground dark:text-white font-medium border border-neo-border dark:border-neo-borderDark transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
-                title={labels.copy}
-              >
-                {copied ? (
-                  <Check className="w-4 h-4 text-neo-success" />
-                ) : (
-                  <Copy className="w-4 h-4" />
-                )}
-              </Button>
-            </div>
-
             {/* Editor Area - recessed, functional */}
             <div className="flex-1 neo-input rounded-neoMd bg-neo-canvas dark:bg-neo-canvasDark border border-neo-border dark:border-neo-borderDark overflow-hidden">
               <PreviewEditor

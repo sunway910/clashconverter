@@ -646,6 +646,59 @@
   "download": "Download",
   "copy": "Copy",
   "copied": "Copied!",
+  "shortUrl": {
+    "buttonLabel": "Short URL",
+    "title": "Short Link & Client Subscription",
+    "description": "Generate a short subscription link or shareable editor URL (compatible with CareyWang/MyUrls & sub-web).",
+    "modeLabel": "Share Mode",
+    "modes": {
+      "dynamicSub": "Live Subscription Link (Auto-updates from source)",
+      "snapshotSub": "Client Subscription Snapshot (Direct YAML/JSON/Conf)",
+      "webShare": "Web Editor Share Link (Open in browser)"
+    },
+    "modeHints": {
+      "dynamicSub": "Converts your upstream subscription on-the-fly via /api/sub whenever your proxy client refreshes.",
+      "snapshotSub": "Hosts the converted config temporarily so Clash, Sing-Box, Loon, or Quantumult X can subscribe directly.",
+      "webShare": "Compresses your input into a browser link that restores the editor state when opened."
+    },
+    "customKeyLabel": "Custom Alias (Optional)",
+    "customKeyPlaceholder": "7-char random if empty",
+    "sourceSubLabel": "Source Subscription URL(s)",
+    "sourceSubPlaceholder": "https://example.com/sub1|https://example.com/sub2",
+    "ttlLabel": "Expiration",
+    "ttlOptions": {
+      "24h": "24 Hours",
+      "7d": "7 Days",
+      "30d": "30 Days",
+      "365d": "1 Year (MyUrls Default)"
+    },
+    "backendLabel": "Shortener Service",
+    "backends": {
+      "builtin": "Built-in Shortener (/api/short)",
+      "envMyurls": "Configured MyUrls Server",
+      "custom": "Custom MyUrls API Endpoint..."
+    },
+    "privacyNotice": "Nothing is uploaded until you click Generate. Short links automatically expire after the selected duration and are blocked from search/AI crawlers.",
+    "generateButton": "Generate Short Link",
+    "generating": "Generating...",
+    "copyButton": "Copy",
+    "importClash": "Import Clash",
+    "importSingBox": "Import Sing-Box",
+    "importLoon": "Import Loon",
+    "importToClient": "One-Click Import to {client}",
+    "recentTitle": "Recent Short Links",
+    "clearHistory": "Clear",
+    "generatedToast": "Short link generated and copied to clipboard!",
+    "copiedToast": "Short link copied!",
+    "restoredToast": "Shared configuration loaded into editor!",
+    "errors": {
+      "emptyOutput": "Please enter valid proxy nodes or a subscription link first.",
+      "missingSubUrl": "Please enter one or more source subscription URLs (http/https).",
+      "missingEndpoint": "Please enter a valid custom MyUrls API URL.",
+      "generateFailed": "Failed to generate short link.",
+      "copyFailed": "Failed to copy link."
+    }
+  },
   "swapDirection": "Swap Direction",
   "editor": {
     "loading": "Loading editor...",

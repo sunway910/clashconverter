@@ -1,8 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SubscriptionDialog } from '@/components/dialogs/subscription-dialog';
+import { ShortUrlDialog } from '@/components/dialogs/short-url-dialog';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import { decodeWebShareHash } from '@/lib/shorturl/client';
 import { ConverterHeader } from './converter-header';
 import { InputSection } from './converter-input-section';
 import { OutputSection } from './converter-output-section';
@@ -53,6 +56,7 @@ export function Converter() {
     subscriptionDialogOpen,
     setSubscriptionDialogOpen,
     pendingSubscriptionUrl,
+    activeSubscriptionUrl,
     handleSubscriptionConvert,
   } = useSubscriptionDetection({
     input,
@@ -60,6 +64,29 @@ export function Converter() {
     setInputFormat,
     setOutputFormat,
   });
+
+  const [shortUrlDialogOpen, setShortUrlDialogOpen] = useState(false);
+
+  // Hydrate shared configuration when user opens a `#share=...` link
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const hash = window.location.hash;
+    if (!hash.startsWith('#share=')) return;
+
+    const token = hash.slice('#share='.length);
+    if (!token) return;
+
+    decodeWebShareHash(token).then((payload) => {
+      if (!payload) return;
+      setInputFormat(payload.inFmt);
+      setOutputFormat(payload.outFmt);
+      pendingInputRef.current = payload.input;
+      setInput(payload.input);
+      toast.success(t('shortUrl.restoredToast'));
+      // Clean URL hash without page reload
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    });
+  }, [setInput, setInputFormat, setOutputFormat, pendingInputRef, t]);
 
   // File operations hook
   const { handleCopy, handleDownload, handleSwapFormat } = useFileOperations({
@@ -125,11 +152,13 @@ export function Converter() {
             outputLanguage={outputLanguage}
             outputPlaceholder={outputPlaceholder}
             itemCount={itemCount}
+            canShare={itemCount > 0 || Boolean(activeSubscriptionUrl)}
             kernelTitle={kernelTitle}
             kernelDescription={kernelDescription}
             kernelFeatures={kernelFeatures}
             onCopy={handleCopy}
             onDownload={handleDownload}
+            onShare={() => setShortUrlDialogOpen(true)}
             onFormatChange={setOutputFormat}
             formatOptions={outputFormatOptions}
             labels={{
@@ -137,6 +166,7 @@ export function Converter() {
               formatTypes: t.raw('formatTypes') as Record<string, string>,
               download: t('download'),
               copy: t('copy'),
+              share: t('shortUrl.buttonLabel'),
             }}
           />
         </div>
@@ -153,6 +183,17 @@ export function Converter() {
         onOpenChange={setSubscriptionDialogOpen}
         subscriptionUrl={pendingSubscriptionUrl}
         onConvert={handleSubscriptionConvert}
+      />
+
+      {/* Short URL Share Dialog (MyUrls / sub-web compatible) */}
+      <ShortUrlDialog
+        open={shortUrlDialogOpen}
+        onOpenChange={setShortUrlDialogOpen}
+        input={input}
+        output={output}
+        inputFormat={inputFormat}
+        outputFormat={outputFormat}
+        activeSubscriptionUrl={activeSubscriptionUrl}
       />
     </div>
   );

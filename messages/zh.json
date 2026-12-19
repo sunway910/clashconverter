@@ -646,6 +646,59 @@
   "download": "下载",
   "copy": "复制",
   "copied": "已复制！",
+  "shortUrl": {
+    "buttonLabel": "短链",
+    "title": "生成短链与客户端订阅分享",
+    "description": "一键生成客户端可订阅的短链接或网页分享短链（兼容 CareyWang/MyUrls 与 sub-web 协议）。",
+    "modeLabel": "分享模式",
+    "modes": {
+      "dynamicSub": "动态订阅短链（随原机场订阅实时更新）",
+      "snapshotSub": "客户端配置快照短链（客户端可直接填入订阅）",
+      "webShare": "网页编辑器分享短链（浏览器打开自动回填）"
+    },
+    "modeHints": {
+      "dynamicSub": "通过无状态 /api/sub 实时拉取并转换上游订阅，支持多订阅 | 合并与流量信息透传。",
+      "snapshotSub": "将当前转换后的配置文件临时托管为短链，可直接粘贴到 Clash、Sing-Box、Loon、Quantumult X 中订阅。",
+      "webShare": "将当前输入压缩编码为网页链接并生成短链，打开后自动在编辑器中还原转换内容。"
+    },
+    "customKeyLabel": "自定义短码（可选）",
+    "customKeyPlaceholder": "留空自动生成 7 位随机码",
+    "sourceSubLabel": "原始订阅链接（支持 | 分隔多订阅合并）",
+    "sourceSubPlaceholder": "https://example.com/sub1|https://example.com/sub2",
+    "ttlLabel": "有效期",
+    "ttlOptions": {
+      "24h": "24 小时",
+      "7d": "7 天",
+      "30d": "30 天",
+      "365d": "1 年（MyUrls 默认）"
+    },
+    "backendLabel": "短链服务后端",
+    "backends": {
+      "builtin": "内置短链服务 (/api/short)",
+      "envMyurls": "预设 MyUrls 服务",
+      "custom": "自定义 MyUrls 接口地址..."
+    },
+    "privacyNotice": "仅在点击「生成短链」时创建，到期自动销毁，且已通过 robots.txt 与 noindex 屏蔽所有搜索引擎与 AI 爬虫。",
+    "generateButton": "生成并复制短链",
+    "generating": "正在生成...",
+    "copyButton": "复制",
+    "importClash": "导入 Clash",
+    "importSingBox": "导入 Sing-Box",
+    "importLoon": "导入 Loon",
+    "importToClient": "一键导入到 {client}",
+    "recentTitle": "最近生成的短链",
+    "clearHistory": "清空",
+    "generatedToast": "短链已生成并自动复制到剪贴板！",
+    "copiedToast": "短链已复制！",
+    "restoredToast": "已从分享链接加载配置！",
+    "errors": {
+      "emptyOutput": "请先输入有效的代理节点或订阅链接。",
+      "missingSubUrl": "请输入有效的原始订阅链接（http/https）。",
+      "missingEndpoint": "请输入有效的自定义 MyUrls 接口 URL（如 https://example.com/short）。",
+      "generateFailed": "短链生成失败，请稍后重试。",
+      "copyFailed": "复制失败，请手动选中复制。"
+    }
+  },
   "swapDirection": "切换方向",
   "editor": {
     "loading": "正在加载编辑器...",
