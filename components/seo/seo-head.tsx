@@ -31,7 +31,7 @@ export interface SEOHeadProps {
 /**
  * Generate complete metadata object for Next.js
  */
-export function generateMetadata({
+export function buildSEOMetadata({
   locale,
   title,
   description,
@@ -55,13 +55,13 @@ export function generateMetadata({
     creator: seoConfig.author,
     publisher: seoConfig.siteName,
 
-    // Canonical URL
+    // Canonical URL & Hreflang (aligned with middleware localePrefix: 'always')
     alternates: {
       canonical: canonicalUrl,
       languages: {
-        'en': locale === 'en' ? canonicalUrl : `${baseUrl}`,
-        'zh': locale === 'zh' ? canonicalUrl : `${baseUrl}/zh`,
-        'x-default': `${baseUrl}`
+        'en': `${baseUrl}/en`,
+        'zh': `${baseUrl}/zh`,
+        'x-default': `${baseUrl}/en`
       }
     },
 
@@ -127,6 +127,8 @@ export function generateMetadata({
   };
 }
 
+export const generateMetadata = buildSEOMetadata;
+
 /**
  * JSON-LD Structured Data Component
  *
@@ -146,8 +148,9 @@ export function JSONLDStructuredData({
   pageType?: SEOPageType;
   customBreadcrumbs?: Array<{ name: string; url: string }>;
 }) {
-  const localePath = locale === 'zh' ? '/zh' : '';
-  const messages = getMessages(locale);
+  const normalizedLocale = locale === 'zh' ? 'zh' : 'en';
+  const localePath = `/${normalizedLocale}`;
+  const messages = getMessages(normalizedLocale);
 
   const pageLabels: Record<SEOPageType, { name: string; path: string }> = {
     home: { name: seoConfig.siteName, path: '' },
@@ -159,29 +162,33 @@ export function JSONLDStructuredData({
   };
 
   const page = pageLabels[pageType];
-  const breadcrumbs = customBreadcrumbs || [
-    { name: seoConfig.siteName, url: seoConfig.siteUrl },
-    { name: page.name, url: `${seoConfig.siteUrl}${localePath}${page.path}` }
-  ];
+  const breadcrumbs = customBreadcrumbs || (
+    pageType === 'home'
+      ? [{ name: page.name, url: `${seoConfig.siteUrl}${localePath}` }]
+      : [
+          { name: seoConfig.siteName, url: `${seoConfig.siteUrl}${localePath}` },
+          { name: page.name, url: `${seoConfig.siteUrl}${localePath}${page.path}` }
+        ]
+  );
 
   const schemas: Record<string, Record<string, unknown>> = {
-    software: generateSoftwareApplicationSchema(locale),
-    faq: generateFAQSchema(locale, 'home'),
-    faqAbout: generateFAQSchema(locale, 'about'),
+    software: generateSoftwareApplicationSchema(normalizedLocale),
+    faq: generateFAQSchema(normalizedLocale, 'home'),
+    faqAbout: generateFAQSchema(normalizedLocale, 'about'),
     breadcrumb: generateBreadcrumbSchema(breadcrumbs),
     organization: generateOrganizationSchema(),
     website: generateWebSiteSchema(),
-    howto: generateHowToSchema(locale),
-    about: generateAboutPageSchema(locale),
-    webpage: generateWebPageSchema(locale, page.path, page.name),
-    collection: generateCollectionPageSchema(locale)
+    howto: generateHowToSchema(normalizedLocale),
+    about: generateAboutPageSchema(normalizedLocale),
+    webpage: generateWebPageSchema(normalizedLocale, page.path, page.name),
+    collection: generateCollectionPageSchema(normalizedLocale)
   };
 
   // Select schemas based on page type
   const schemasByPage: Record<SEOPageType, string[]> = {
-    home: ['software', 'faq', 'organization', 'website', 'howto'],
-    about: ['about', 'faqAbout', 'breadcrumb'],
-    resources: ['collection', 'breadcrumb'],
+    home: ['software', 'organization', 'website', 'howto', 'faq'],
+    about: ['about', 'organization', 'faqAbout', 'howto', 'breadcrumb'],
+    resources: ['collection', 'organization', 'breadcrumb'],
     contact: ['webpage', 'breadcrumb'],
     privacy: ['webpage', 'breadcrumb'],
     terms: ['webpage', 'breadcrumb']

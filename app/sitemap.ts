@@ -7,20 +7,20 @@ import { seoConfig } from '@/lib/seo';
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = seoConfig.siteUrl;
-  const currentDate = new Date();
-  const lastModified = new Date('2026-10-15');
+  const lastModified = new Date('2026-12-19');
 
   // Define all pages with their SEO metadata
+  // Note: middleware uses localePrefix: 'always', so live canonical pages are /en/* and /zh/*
   const pages = [
     {
       path: '',
       priority: 1.0,
-      changeFrequency: 'daily' as const,
+      changeFrequency: 'weekly' as const,
       lastModified
     },
     {
       path: '/about',
-      priority: 0.8,
+      priority: 0.9,
       changeFrequency: 'monthly' as const,
       lastModified
     },
@@ -28,49 +28,56 @@ export default function sitemap(): MetadataRoute.Sitemap {
       path: '/resources',
       priority: 0.8,
       changeFrequency: 'weekly' as const,
-      lastModified: currentDate
+      lastModified
     },
     {
       path: '/privacy',
       priority: 0.3,
       changeFrequency: 'yearly' as const,
-      lastModified: currentDate
+      lastModified
     },
     {
       path: '/terms',
       priority: 0.3,
       changeFrequency: 'yearly' as const,
-      lastModified: currentDate
+      lastModified
     },
     {
       path: '/contact',
       priority: 0.3,
       changeFrequency: 'yearly' as const,
-      lastModified: currentDate
+      lastModified
     }
   ];
 
-  // Generate sitemap entries for each page
-  // Each page has both English and Chinese versions as separate URL entries
+  // Generate sitemap entries for each page with alternates
   const entries: MetadataRoute.Sitemap = [];
 
   for (const page of pages) {
+    const enUrl = `${baseUrl}/en${page.path}`;
+    const zhUrl = `${baseUrl}/zh${page.path}`;
+    const languages = {
+      en: enUrl,
+      zh: zhUrl,
+      'x-default': enUrl,
+    };
+
     // English version
-    const enUrl = `${baseUrl}${page.path}`;
     entries.push({
       url: enUrl,
       lastModified: page.lastModified,
       changeFrequency: page.changeFrequency,
-      priority: page.priority
+      priority: page.priority,
+      alternates: { languages },
     });
 
     // Chinese version
-    const zhUrl = `${baseUrl}/zh${page.path}`;
     entries.push({
       url: zhUrl,
       lastModified: page.lastModified,
       changeFrequency: page.changeFrequency,
-      priority: page.priority * 0.9
+      priority: Number((page.priority * 0.95).toFixed(2)),
+      alternates: { languages },
     });
   }
 

@@ -44,6 +44,11 @@ export function getMessages(locale: string): LocalizedMessages {
 export interface SEOConfig {
   siteName: string;
   siteUrl: string;
+  githubUrl: string;
+  contactEmail: string;
+  softwareVersion: string;
+  datePublished: string;
+  dateModified: string;
   defaultTitle: string;
   titleTemplate: string;
   description: string;
@@ -57,7 +62,12 @@ export interface SEOConfig {
 export const seoConfig: SEOConfig = {
   siteName: 'ClashConverter',
   siteUrl: 'https://clashconverter.com',
-  defaultTitle: 'Clash Converter - Convert Proxy Links to Clash YAML',
+  githubUrl: 'https://github.com/sunway910/clashconverter',
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'clashconverter@gmail.com',
+  softwareVersion: '1.2.0',
+  datePublished: '2024-01-01',
+  dateModified: '2026-12-19',
+  defaultTitle: 'Clash Converter - Convert Proxy Links to Clash YAML & Sing-Box JSON',
   titleTemplate: '%s | ClashConverter',
   description: 'Free online proxy config converter. Convert SS, SSR, VMess, VLESS, Trojan, Hysteria, Hysteria2, HTTP, SOCKS5, WireGuard, AnyTLS & TUIC v5 links to Clash Meta (Mihomo), Clash Premium, Sing-Box, Surge 5, Surfboard, Loon & QuantumultX configs. Fast, secure, client-side conversion.',
   keywords: [
@@ -193,8 +203,8 @@ export const seoConfig: SEOConfig = {
  */
 export function getLocalizedMetadata(locale: string) {
   const baseUrl = seoConfig.siteUrl;
-  const localizedPath = locale === 'en' ? '' : `/${locale}`;
-  const canonicalUrl = `${baseUrl}${localizedPath}`;
+  const normalizedLocale = locale === 'zh' ? 'zh' : 'en';
+  const canonicalUrl = `${baseUrl}/${normalizedLocale}`;
 
   const metadata = {
     en: {
@@ -213,25 +223,37 @@ export function getLocalizedMetadata(locale: string) {
     }
   };
 
-  return metadata[locale as keyof typeof metadata] || metadata.en;
+  return metadata[normalizedLocale];
 }
 
 /**
- * Generate structured data for SoftwareApplication
+ * Generate structured data for SoftwareApplication / WebApplication
  */
 export function generateSoftwareApplicationSchema(locale: string) {
   const metadata = getLocalizedMetadata(locale);
+  const normalizedLocale = locale === 'zh' ? 'zh' : 'en';
 
   return {
     '@context': 'https://schema.org',
     '@type': 'WebApplication',
+    '@id': `${seoConfig.siteUrl}/#webapp`,
     name: seoConfig.siteName,
-    url: seoConfig.siteUrl,
+    url: `${seoConfig.siteUrl}/${normalizedLocale}`,
     description: metadata.description,
-    applicationCategory: 'UtilityApplication',
-    operatingSystem: 'Web Browser',
-    // Freshness signal for AI engines: bump when protocol/format support changes
-    dateModified: '2026-10-15',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (Web Browser)',
+    softwareVersion: seoConfig.softwareVersion,
+    datePublished: seoConfig.datePublished,
+    dateModified: seoConfig.dateModified,
+    isAccessibleForFree: true,
+    license: 'https://opensource.org/licenses/MIT',
+    codeRepository: seoConfig.githubUrl,
+    author: {
+      '@id': `${seoConfig.siteUrl}/#organization`
+    },
+    publisher: {
+      '@id': `${seoConfig.siteUrl}/#organization`
+    },
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -251,19 +273,8 @@ export function generateSoftwareApplicationSchema(locale: string) {
       'Client-side processing (no server upload)',
       'Privacy-focused conversion'
     ],
-    browserRequirements: 'Requires JavaScript. Compatible with all modern browsers.',
-    inLanguage: [
-      {
-        '@type': 'Language',
-        name: 'English',
-        alternateName: 'en'
-      },
-      {
-        '@type': 'Language',
-        name: 'Simplified Chinese',
-        alternateName: 'zh'
-      }
-    ]
+    browserRequirements: 'Requires JavaScript. Compatible with Chrome, Edge, Safari, and Firefox.',
+    inLanguage: ['en', 'zh-CN']
   };
 }
 
@@ -316,25 +327,42 @@ export function generateOrganizationSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
+    '@id': `${seoConfig.siteUrl}/#organization`,
     name: seoConfig.siteName,
     url: seoConfig.siteUrl,
-    logo: `${seoConfig.siteUrl}/clash_converter_linear.svg`,
-    description: seoConfig.description
+    logo: {
+      '@type': 'ImageObject',
+      url: `${seoConfig.siteUrl}/favicon-512x512.png`,
+      width: 512,
+      height: 512
+    },
+    description: seoConfig.description,
+    email: seoConfig.contactEmail,
+    sameAs: [seoConfig.githubUrl],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      email: seoConfig.contactEmail,
+      contactType: 'technical support',
+      availableLanguage: ['English', 'Chinese']
+    }
   };
 }
 
 /**
- * Generate WebSite structured data (supports site-name display in search).
- * No SearchAction: the sitelinks search box was retired by Google in
- * November 2024 and this site has no /search endpoint.
+ * Generate WebSite structured data
  */
 export function generateWebSiteSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${seoConfig.siteUrl}/#website`,
     name: seoConfig.siteName,
     url: seoConfig.siteUrl,
-    description: seoConfig.description
+    description: seoConfig.description,
+    inLanguage: ['en', 'zh-CN'],
+    publisher: {
+      '@id': `${seoConfig.siteUrl}/#organization`
+    }
   };
 }
 
@@ -372,23 +400,30 @@ export function generateHowToSchema(locale: string) {
  * organization/product; the mainEntity is the Organization itself.
  */
 export function generateAboutPageSchema(locale: string) {
-  const localePath = locale === 'zh' ? '/zh' : '';
+  const normalizedLocale = locale === 'zh' ? 'zh' : 'en';
 
   return {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: getMessages(locale).seoContent.title,
-    url: `${seoConfig.siteUrl}${localePath}/about`,
-    inLanguage: locale === 'zh' ? 'zh-CN' : 'en',
+    '@id': `${seoConfig.siteUrl}/${normalizedLocale}/about#aboutpage`,
+    name: getMessages(normalizedLocale).seoContent.title,
+    url: `${seoConfig.siteUrl}/${normalizedLocale}/about`,
+    inLanguage: normalizedLocale === 'zh' ? 'zh-CN' : 'en',
+    datePublished: seoConfig.datePublished,
+    dateModified: seoConfig.dateModified,
+    isPartOf: {
+      '@id': `${seoConfig.siteUrl}/#website`
+    },
+    about: {
+      '@id': `${seoConfig.siteUrl}/#webapp`
+    },
     mainEntity: {
-      '@type': 'Organization',
-      name: seoConfig.siteName,
-      url: seoConfig.siteUrl,
-      logo: `${seoConfig.siteUrl}/clash_converter_linear.svg`,
-      description: seoConfig.description
+      '@id': `${seoConfig.siteUrl}/#organization`
     }
   };
 }
+
+export const generateProfilePageSchema = generateAboutPageSchema;
 
 /**
  * Generate WebPage structured data for simple content pages
@@ -410,49 +445,60 @@ export function generateWebPageSchema(locale: string, path: string, name: string
  * Generate CollectionPage structured data for resources/downloads pages
  */
 export function generateCollectionPageSchema(locale: string) {
+  const normalizedLocale = locale === 'zh' ? 'zh' : 'en';
   const collectionData = {
     en: {
       name: 'Clash & Sing-Box Resources - Proxy Clients and Installation Guides',
-      description: 'Download proxy clients (Clash Verge, Clash Nyanpasu, Sing-Box, Shadowrocket, V2RayNG) and installation scripts for setting up your proxy system.'
+      description: 'Download proxy clients (Clash Verge Rev, Clash Party, Sing-Box, Loon, Shadowrocket, V2RayNG, FlClash) and server deployment scripts.'
     },
     zh: {
       name: 'Clash & Sing-Box资源 - 代理客户端和安装指南',
-      description: '下载代理客户端（Clash Verge、Clash Nyanpasu、Sing-Box、Shadowrocket、V2RayNG）和安装脚本，用于设置您的代理系统。'
+      description: '下载代理客户端（Clash Verge Rev、Clash Party、Sing-Box、Loon、Shadowrocket、V2RayNG、FlClash）与一键部署脚本。'
     }
   };
 
-  const data = collectionData[locale as keyof typeof collectionData] || collectionData.en;
+  const data = collectionData[normalizedLocale];
 
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
+    '@id': `${seoConfig.siteUrl}/${normalizedLocale}/resources#collectionpage`,
     name: data.name,
     description: data.description,
-    url: `${seoConfig.siteUrl}${locale === 'zh' ? '/zh' : ''}/resources`,
+    url: `${seoConfig.siteUrl}/${normalizedLocale}/resources`,
+    inLanguage: normalizedLocale === 'zh' ? 'zh-CN' : 'en',
+    datePublished: seoConfig.datePublished,
+    dateModified: seoConfig.dateModified,
+    isPartOf: {
+      '@id': `${seoConfig.siteUrl}/#website`
+    },
     about: [
       {
         '@type': 'SoftwareApplication',
         name: 'Clash Verge Rev',
-        applicationCategory: 'NetworkApplication',
-        operatingSystem: 'Windows, macOS, Linux'
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Windows, macOS, Linux',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
       },
       {
         '@type': 'SoftwareApplication',
         name: 'Sing-Box',
-        applicationCategory: 'NetworkApplication',
-        operatingSystem: 'Android, iOS, Windows, macOS, Linux'
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Android, iOS, Windows, macOS, Linux',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
       },
       {
         '@type': 'SoftwareApplication',
-        name: 'Shadowrocket',
-        applicationCategory: 'NetworkApplication',
-        operatingSystem: 'iOS'
+        name: 'Loon',
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'iOS, iPadOS, macOS'
       },
       {
         '@type': 'SoftwareApplication',
         name: 'V2RayNG',
-        applicationCategory: 'NetworkApplication',
-        operatingSystem: 'Android'
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'Android',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }
       }
     ]
   };

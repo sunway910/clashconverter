@@ -6,7 +6,11 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { Footer } from "@/components/footer";
+<<<<<<< HEAD
 import { generateMetadata as generateSEOMetadata, PerformancePreconnects } from "@/components/seo/seo-head";
+=======
+import { buildSEOMetadata, PerformancePreconnects } from "@/components/seo/seo-head";
+>>>>>>> e156df2 (feat(seo): allow AI crawlers, align canonicals, and link JSON-LD entity graph)
 import React from "react";
 import "../globals.css";
 
@@ -39,7 +43,7 @@ export async function generateMetadata({params}: { params: Promise<{ locale: str
         other: {
             ...(ADSENSE_ID && {'google-adsense-account': ADSENSE_ID}),
         },
-        ...generateSEOMetadata({locale})
+        ...buildSEOMetadata({locale})
     };
 }
 
@@ -60,6 +64,7 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
     return (
+<<<<<<< HEAD
         <html lang={locale === 'zh' ? 'zh-CN' : 'en'} suppressHydrationWarning>
             <body suppressHydrationWarning>
                 <PerformancePreconnects/>
@@ -72,6 +77,17 @@ export default async function LocaleLayout({
                                     {children}
                                 </div>
                                 <Footer/>
+=======
+        <>
+            <PerformancePreconnects/>
+            <div lang={locale} className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+                <GoogleAnalytics gaId={GA_ID || ''}/>
+                <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+                    <NextIntlClientProvider messages={messages}>
+                        <div className="flex min-h-screen flex-col">
+                            <div className="flex-1">
+                                {children}
+>>>>>>> e156df2 (feat(seo): allow AI crawlers, align canonicals, and link JSON-LD entity graph)
                             </div>
                             <Toaster richColors position="top-center"/>
                         </NextIntlClientProvider>
