@@ -67,11 +67,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* Main Content - Entrance animation */}
       <main className="relative z-0 animate-neo-enter">
         <Converter />
-<<<<<<< HEAD
-        <HomeContent />
-=======
         <GeoSummarySection locale={locale} />
->>>>>>> 0622efd (feat(geo): enhance SSR citability, semantic H1s, and protocol compatibility matrices)
         <JSONLDStructuredData locale={locale} type="all" pageType="home" />
       </main>
 

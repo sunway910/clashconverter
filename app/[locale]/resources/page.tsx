@@ -1,7 +1,6 @@
 import { ResourcesContent } from '@/components/resources/resources-content';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
-import { JSONLDStructuredData } from '@/components/seo/seo-head';
 import { seoConfig } from '@/lib/seo';
 import { JSONLDStructuredData } from '@/components/seo/seo-head';
 import { setRequestLocale } from 'next-intl/server';
@@ -148,11 +147,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ResourcesPage({ params }: PageProps) {
   const { locale } = await params;
-<<<<<<< HEAD
-=======
   setRequestLocale(locale);
   const homePath = locale === 'zh' ? '/zh' : '/en';
->>>>>>> 0622efd (feat(geo): enhance SSR citability, semantic H1s, and protocol compatibility matrices)
 
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-950">
@@ -167,15 +163,10 @@ export default async function ResourcesPage({ params }: PageProps) {
           </div>
         </div>
       </header>
-<<<<<<< HEAD
-      <ResourcesContent />
-      <JSONLDStructuredData locale={locale} type="all" pageType="resources" />
-=======
       <main>
         <ResourcesContent locale={locale} />
         <JSONLDStructuredData locale={locale} type="all" pageType="resources" />
       </main>
->>>>>>> 0622efd (feat(geo): enhance SSR citability, semantic H1s, and protocol compatibility matrices)
     </div>
   );
 }
