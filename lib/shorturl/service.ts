@@ -1,7 +1,9 @@
 import { convert, type FormatType } from '@/lib/core';
 import {
+  DEFAULT_TTL_PRESET,
   MAX_LONG_URL_LENGTH,
   MAX_RAW_CONFIG_BYTES,
+  MAX_SOURCE_INPUT_BYTES,
   SHORTENABLE_FORMATS,
   SHORT_URL_TTL_OPTIONS,
   type MyUrlsResponse,
@@ -26,17 +28,30 @@ export interface CreateShortUrlInput {
   format?: FormatType;
   /** Optional user-defined custom short key */
   shortKey?: string;
-  /** Optional TTL preset ('24h' | '7d' | '30d' | '365d') */
+  /** Optional TTL preset ('24h' | '7d' | '30d'); anything else falls back to 7 days */
   ttl?: ShortUrlTtlPreset;
   /** Allow redirecting to same-origin /api/sub or /en#share=... while preventing infinite /s/* loops */
   allowSameOriginAppPaths?: boolean;
 }
 
-function resolveTtlSeconds(ttl: string | undefined, defaultPreset: ShortUrlTtlPreset): number {
-  if (ttl && ttl in SHORT_URL_TTL_OPTIONS) {
+function resolveTtlSeconds(ttl: string | undefined): number {
+  if (ttl && Object.prototype.hasOwnProperty.call(SHORT_URL_TTL_OPTIONS, ttl)) {
     return SHORT_URL_TTL_OPTIONS[ttl as ShortUrlTtlPreset];
   }
-  return SHORT_URL_TTL_OPTIONS[defaultPreset];
+  return SHORT_URL_TTL_OPTIONS[DEFAULT_TTL_PRESET];
+}
+
+function formatBytes(bytes: number): string {
+  return `${Math.floor(bytes / 1024)} KB`;
+}
+
+function utcDayKey(now: number): string {
+  return new Date(now).toISOString().slice(0, 10);
+}
+
+export interface ShortUrlServiceOptions {
+  /** Max short links created per UTC day. 0 or undefined = unlimited (no extra KV ops). */
+  dailyQuota?: number;
 }
 
 /**
@@ -95,7 +110,10 @@ function validateTargetLongUrl(
  * Core Short URL creation service implementing CareyWang/MyUrls semantics + raw config snapshot hosting
  */
 export class ShortUrlBackendService {
-  constructor(private readonly store: IShortUrlStore) {}
+  constructor(
+    private readonly store: IShortUrlStore,
+    private readonly options: ShortUrlServiceOptions = {}
+  ) {}
 
   async createShortUrl(input: CreateShortUrlInput): Promise<MyUrlsResponse> {
     const cleanOrigin = input.baseOrigin.replace(/\/+$/, '');
@@ -124,10 +142,10 @@ export class ShortUrlBackendService {
 
     if (hasSourceInput) {
       const byteLength = new TextEncoder().encode(input.sourceInput!).byteLength;
-      if (byteLength > MAX_RAW_CONFIG_BYTES) {
+      if (byteLength > MAX_SOURCE_INPUT_BYTES) {
         return {
           Code: 0,
-          Message: `Configuration size exceeds ${Math.floor(MAX_RAW_CONFIG_BYTES / (1024 * 1024))} MB limit`,
+          Message: `Node list size exceeds ${formatBytes(MAX_SOURCE_INPUT_BYTES)} limit`,
         };
       }
 
@@ -143,7 +161,7 @@ export class ShortUrlBackendService {
         };
       }
 
-      ttlSeconds = resolveTtlSeconds(input.ttl, '7d');
+      ttlSeconds = resolveTtlSeconds(input.ttl);
       const shouldCompress = byteLength > 4096;
 
       recordBase = {
@@ -159,13 +177,13 @@ export class ShortUrlBackendService {
       if (byteLength > MAX_RAW_CONFIG_BYTES) {
         return {
           Code: 0,
-          Message: `Configuration size exceeds ${Math.floor(MAX_RAW_CONFIG_BYTES / (1024 * 1024))} MB limit`,
+          Message: `Configuration size exceeds ${formatBytes(MAX_RAW_CONFIG_BYTES)} limit`,
         };
       }
 
       const format: FormatType =
         input.format && SHORTENABLE_FORMATS.includes(input.format) ? input.format : 'clash-meta';
-      ttlSeconds = resolveTtlSeconds(input.ttl, '7d');
+      ttlSeconds = resolveTtlSeconds(input.ttl);
       // Gzip compress large configs (e.g. 500 KB Clash YAML with ACL4SSR rules shrinks to ~45 KB)
       const shouldCompress = byteLength > 8192;
 
@@ -187,8 +205,8 @@ export class ShortUrlBackendService {
         return { Code: 0, Message: urlCheck.error || 'Invalid longUrl' };
       }
 
-      // MyUrls default TTL is 365 days
-      ttlSeconds = resolveTtlSeconds(input.ttl, '365d');
+      // Default TTL is 7 days (max 30 days) to limit storage accumulation
+      ttlSeconds = resolveTtlSeconds(input.ttl);
       recordBase = {
         type: 'redirect',
         longUrl: urlCheck.normalizedUrl,
@@ -197,13 +215,34 @@ export class ShortUrlBackendService {
       };
     }
 
-    // Atomic non-overwrite write
+    // Daily creation quota (costs 1 KV read + 1 KV write per created link; skipped when disabled)
+    const dailyQuota = this.options.dailyQuota ?? 0;
+    const quotaName = `created:${utcDayKey(now)}`;
+    let usedToday = 0;
+    if (dailyQuota > 0) {
+      usedToday = await this.store.getCounter(quotaName);
+      if (usedToday >= dailyQuota) {
+        return {
+          Code: 0,
+          ErrorCode: 'QUOTA_EXCEEDED',
+          Message: 'Daily short link quota reached. Please try again after 00:00 UTC.',
+        };
+      }
+    }
+    const bumpQuota = async () => {
+      if (dailyQuota > 0) {
+        await this.store.setCounter(quotaName, usedToday + 1, 60 * 60 * 48);
+      }
+    };
+
+    // Custom keys need an atomic existence check (1 read + 1 write)
     if (customKey) {
       const record: ShortUrlRecord = { key: customKey, ...recordBase };
       const saved = await this.store.putIfAbsent(record, ttlSeconds);
       if (!saved) {
         return { Code: 0, Message: `Short key "${customKey}" already exists` };
       }
+      await bumpQuota();
 
       return {
         Code: 1,
@@ -213,22 +252,18 @@ export class ShortUrlBackendService {
       };
     }
 
-    // Random 7-char Base62 key generation with collision retry
-    for (let attempt = 0; attempt < 5; attempt++) {
-      const generatedKey = generateRandomShortKey();
-      const record: ShortUrlRecord = { key: generatedKey, ...recordBase };
-      const saved = await this.store.putIfAbsent(record, ttlSeconds);
-      if (saved) {
-        return {
-          Code: 1,
-          ShortUrl: `${cleanOrigin}/s/${generatedKey}`,
-          ShortKey: generatedKey,
-          ExpiresAt: new Date(record.expiresAt).toISOString(),
-        };
-      }
-    }
+    // Random 7-char Base62 keys (~3.5e12 combinations): write directly, no pre-read (1 KV write only)
+    const generatedKey = generateRandomShortKey();
+    const record: ShortUrlRecord = { key: generatedKey, ...recordBase };
+    await this.store.put(record, ttlSeconds);
+    await bumpQuota();
 
-    return { Code: 0, Message: 'Failed to allocate a unique short key; please retry' };
+    return {
+      Code: 1,
+      ShortUrl: `${cleanOrigin}/s/${generatedKey}`,
+      ShortKey: generatedKey,
+      ExpiresAt: new Date(record.expiresAt).toISOString(),
+    };
   }
 
   async resolveKey(key: string): Promise<ShortUrlRecord | null> {

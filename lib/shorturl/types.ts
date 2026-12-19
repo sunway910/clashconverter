@@ -26,17 +26,18 @@ export const RESERVED_SHORT_KEYS = new Set([
 ]);
 
 /**
- * Supported TTL presets (in seconds)
- * MyUrls default is 365 days; snapshot hosting defaults to 7 days
+ * Supported TTL presets (in seconds).
+ * Capped at 30 days (default 7 days) to limit storage accumulation / KV billing.
  */
 export const SHORT_URL_TTL_OPTIONS = {
   '24h': 60 * 60 * 24,
   '7d': 60 * 60 * 24 * 7,
   '30d': 60 * 60 * 24 * 30,
-  '365d': 60 * 60 * 24 * 365,
 } as const;
 
 export type ShortUrlTtlPreset = keyof typeof SHORT_URL_TTL_OPTIONS;
+
+export const DEFAULT_TTL_PRESET: ShortUrlTtlPreset = '7d';
 
 /**
  * Valid output formats for hosted config snapshots and /api/sub
@@ -81,6 +82,8 @@ export interface MyUrlsResponse {
   ShortKey?: string;
   ExpiresAt?: string;
   Message?: string;
+  /** Machine-readable error (extension): maps to HTTP status in the route handler */
+  ErrorCode?: 'DISABLED' | 'QUOTA_EXCEEDED' | 'RATE_LIMITED' | 'ORIGIN_NOT_ALLOWED';
 }
 
 /**
@@ -97,7 +100,10 @@ export const shortKeySchema = z
   });
 
 /**
- * Maximum sizes (MyUrls uses 8192 chars for longUrl; raw/uncompressed config capped at 8 MB)
+ * Maximum sizes (MyUrls uses 8192 chars for longUrl).
+ * - sourceInput: compact proxy links regenerated into full config on demand
+ * - raw config: already-converted config text (fallback path)
  */
 export const MAX_LONG_URL_LENGTH = 8192;
-export const MAX_RAW_CONFIG_BYTES = 8 * 1024 * 1024;
+export const MAX_SOURCE_INPUT_BYTES = 1024 * 1024;
+export const MAX_RAW_CONFIG_BYTES = 1024 * 1024;

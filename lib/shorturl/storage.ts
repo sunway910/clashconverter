@@ -18,9 +18,19 @@ export interface IShortUrlStore {
    * Returns true if stored, false if key is already occupied.
    */
   putIfAbsent(record: ShortUrlRecord, ttlSeconds: number): Promise<boolean>;
+  /**
+   * Unconditional write (1 KV write, 0 reads). Only use for freshly generated random keys,
+   * where collisions are astronomically unlikely (62^7 ~ 3.5e12).
+   */
+  put(record: ShortUrlRecord, ttlSeconds: number): Promise<void>;
+  /** Read a numeric counter (used for the daily creation quota) */
+  getCounter(name: string): Promise<number>;
+  /** Overwrite a numeric counter with an expiry */
+  setCounter(name: string, value: number, ttlSeconds: number): Promise<void>;
 }
 
 const KV_KEY_PREFIX = 'short:v1:';
+const KV_COUNTER_PREFIX = 'quota:v1:';
 
 /**
  * Cloudflare Workers KV Store Adapter
@@ -53,12 +63,28 @@ export class CloudflareKvShortUrlStore implements IShortUrlStore {
       return false;
     }
 
+    await this.put(record, ttlSeconds);
+    return true;
+  }
+
+  async put(record: ShortUrlRecord, ttlSeconds: number): Promise<void> {
     // Cloudflare KV requires expirationTtl >= 60 seconds
     const safeTtl = Math.max(60, Math.floor(ttlSeconds));
     await this.kv.put(this.toKvKey(record.key), JSON.stringify(record), {
       expirationTtl: safeTtl,
     });
-    return true;
+  }
+
+  async getCounter(name: string): Promise<number> {
+    const raw = await this.kv.get(`${KV_COUNTER_PREFIX}${name}`);
+    const value = raw ? Number.parseInt(raw, 10) : 0;
+    return Number.isFinite(value) ? value : 0;
+  }
+
+  async setCounter(name: string, value: number, ttlSeconds: number): Promise<void> {
+    await this.kv.put(`${KV_COUNTER_PREFIX}${name}`, String(value), {
+      expirationTtl: Math.max(60, Math.floor(ttlSeconds)),
+    });
   }
 }
 
@@ -77,11 +103,29 @@ function getGlobalMemoryMap(): Map<string, ShortUrlRecord> {
   return globalThis.__CLASH_CONVERTER_SHORT_URL_MAP__;
 }
 
+const sharedMemoryCounters = new Map<string, { value: number; expiresAt: number }>();
+
 export class MemoryShortUrlStore implements IShortUrlStore {
   private readonly store: Map<string, ShortUrlRecord>;
+  // Shared across instances so counters survive per-request store construction
+  private readonly counters = sharedMemoryCounters;
 
   constructor(backingMap?: Map<string, ShortUrlRecord>) {
     this.store = backingMap ?? getGlobalMemoryMap();
+  }
+
+  async put(record: ShortUrlRecord, _ttlSeconds: number): Promise<void> {
+    this.store.set(record.key, record);
+  }
+
+  async getCounter(name: string): Promise<number> {
+    const entry = this.counters.get(name);
+    if (!entry || entry.expiresAt <= Date.now()) return 0;
+    return entry.value;
+  }
+
+  async setCounter(name: string, value: number, ttlSeconds: number): Promise<void> {
+    this.counters.set(name, { value, expiresAt: Date.now() + ttlSeconds * 1000 });
   }
 
   async get(key: string): Promise<ShortUrlRecord | null> {
@@ -122,14 +166,24 @@ export class MemoryShortUrlStore implements IShortUrlStore {
  * 1. Uses Cloudflare `SHORT_URLS` KV binding if running on Cloudflare Workers with KV configured
  * 2. Gracefully falls back to in-memory store for local `pnpm dev` and testing
  */
+/**
+ * Candidate KV binding names, checked in order.
+ * Override with the plain-text Worker variable `SHORT_URL_KV_BINDING` if you use another name.
+ */
+const KV_BINDING_CANDIDATES = ['SHORT_URLS', 'ClashConverterKV'];
+
 export async function resolveShortUrlStore(): Promise<IShortUrlStore> {
   try {
     const cfModule = await import('@opennextjs/cloudflare');
     const ctx = await cfModule.getCloudflareContext({ async: true });
     const env = ctx?.env as Record<string, unknown> | undefined;
-    const kv = env?.SHORT_URLS as KvNamespaceLike | undefined;
-    if (kv && typeof kv.get === 'function' && typeof kv.put === 'function') {
-      return new CloudflareKvShortUrlStore(kv);
+
+    const custom = typeof env?.SHORT_URL_KV_BINDING === 'string' ? [env.SHORT_URL_KV_BINDING] : [];
+    for (const name of [...custom, ...KV_BINDING_CANDIDATES]) {
+      const kv = env?.[name] as KvNamespaceLike | undefined;
+      if (kv && typeof kv.get === 'function' && typeof kv.put === 'function') {
+        return new CloudflareKvShortUrlStore(kv);
+      }
     }
   } catch {
     // Not running inside OpenNext Cloudflare context (e.g., local `next dev` or Vitest)

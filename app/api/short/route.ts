@@ -2,16 +2,31 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { FormatType } from '@/lib/core/interfaces';
 import { resolveShortUrlStore } from '@/lib/shorturl/storage';
 import { ShortUrlBackendService } from '@/lib/shorturl/service';
-import type { ShortUrlTtlPreset } from '@/lib/shorturl/types';
+import { getShortUrlConfig } from '@/lib/shorturl/config';
+import { evaluateCors, getClientIp, getRequestOrigin } from '@/lib/shorturl/cors';
+import { checkIpRateLimit } from '@/lib/shorturl/ratelimit';
+import type { MyUrlsResponse, ShortUrlTtlPreset } from '@/lib/shorturl/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+const ERROR_STATUS: Record<NonNullable<MyUrlsResponse['ErrorCode']>, number> = {
+  DISABLED: 503,
+  QUOTA_EXCEEDED: 429,
+  RATE_LIMITED: 429,
+  ORIGIN_NOT_ALLOWED: 403,
 };
+
+function errorResponse(
+  ErrorCode: NonNullable<MyUrlsResponse['ErrorCode']>,
+  Message: string,
+  headers: Record<string, string> = {}
+) {
+  return NextResponse.json(
+    { Code: 0, ErrorCode, Message } satisfies MyUrlsResponse,
+    { status: ERROR_STATUS[ErrorCode], headers: { ...headers, 'Cache-Control': 'no-store' } }
+  );
+}
 
 interface ParsedShortRequest {
   longUrl?: string;
@@ -81,25 +96,46 @@ async function parseIncomingShortRequest(request: NextRequest): Promise<ParsedSh
   }
 }
 
-export async function OPTIONS() {
-  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+export async function OPTIONS(request: NextRequest) {
+  const config = await getShortUrlConfig();
+  const cors = evaluateCors(request, config.allowedOrigins);
+  if (!cors.allowed) {
+    return new NextResponse(null, { status: 403, headers: cors.headers });
+  }
+  return new NextResponse(null, { status: 204, headers: cors.headers });
 }
 
 /**
  * CareyWang/MyUrls-compatible short URL creation endpoint
  * Supports JSON, FormData, and x-www-form-urlencoded payloads
+ *
+ * Guard order (cheapest first, before any KV access):
+ *   kill switch -> same-origin CORS -> per-IP limiter -> validation -> daily quota -> write
  */
 export async function POST(request: NextRequest) {
+  let corsHeaders: Record<string, string> = {};
   try {
+    const config = await getShortUrlConfig();
+
+    if (!config.enabled) {
+      return errorResponse('DISABLED', 'The short link service is temporarily disabled.');
+    }
+
+    const cors = evaluateCors(request, config.allowedOrigins);
+    if (!cors.allowed) {
+      return errorResponse('ORIGIN_NOT_ALLOWED', 'Cross-origin requests are not allowed.', cors.headers);
+    }
+    corsHeaders = cors.headers;
+
+    if (!checkIpRateLimit(getClientIp(request), config.ipLimitPerMinute)) {
+      return errorResponse('RATE_LIMITED', 'Too many requests. Please slow down and retry in a minute.', corsHeaders);
+    }
+
     const payload = await parseIncomingShortRequest(request);
     const store = await resolveShortUrlStore();
-    const service = new ShortUrlBackendService(store);
+    const service = new ShortUrlBackendService(store, { dailyQuota: config.dailyQuota });
 
-    const forwardedHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
-    const forwardedProto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '');
-    const baseOrigin = forwardedHost
-      ? `${forwardedProto}://${forwardedHost}`
-      : request.nextUrl.origin;
+    const baseOrigin = getRequestOrigin(request);
 
     const result = await service.createShortUrl({
       baseOrigin,
@@ -112,11 +148,15 @@ export async function POST(request: NextRequest) {
       allowSameOriginAppPaths: true,
     });
 
+    if (result.Code === 0 && result.ErrorCode) {
+      return errorResponse(result.ErrorCode, result.Message || 'Request rejected', corsHeaders);
+    }
+
     // Note: CareyWang/MyUrls returns HTTP 200 with { Code: 1 | 0, ShortUrl | Message }
     return NextResponse.json(result, {
       status: 200,
       headers: {
-        ...CORS_HEADERS,
+        ...corsHeaders,
         'Cache-Control': 'no-store',
       },
     });
@@ -128,7 +168,7 @@ export async function POST(request: NextRequest) {
       },
       {
         status: 200,
-        headers: CORS_HEADERS,
+        headers: corsHeaders,
       }
     );
   }

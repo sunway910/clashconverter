@@ -77,6 +77,7 @@ export function ShortUrlDialog({
   const [customEndpoint, setCustomEndpoint] = useState('');
   const [loading, setLoading] = useState(false);
   const [generatedUrl, setGeneratedUrl] = useState('');
+  const [generatedExpiresAt, setGeneratedExpiresAt] = useState('');
   const [copied, setCopied] = useState(false);
   const [history, setHistory] = useState<ShortHistoryItem[]>([]);
 
@@ -90,9 +91,17 @@ export function ShortUrlDialog({
       setSourceSubUrl(activeSubscriptionUrl || '');
       setMode(hasSubscriptionSource ? 'dynamic-sub' : 'snapshot-sub');
       setGeneratedUrl('');
+      setGeneratedExpiresAt('');
       setCopied(false);
     }
   }, [open, hasSubscriptionSource, activeSubscriptionUrl]);
+
+  const formattedExpiry = useMemo(() => {
+    if (!generatedExpiresAt) return '';
+    const date = new Date(generatedExpiresAt);
+    if (Number.isNaN(date.getTime())) return '';
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  }, [generatedExpiresAt, locale]);
 
   // Snapshot hosting requires built-in endpoint (external MyUrls only shortens URLs, not raw config text)
   const effectiveBackendId = mode === 'snapshot-sub' ? 'builtin' : backendId;
@@ -200,6 +209,7 @@ export function ShortUrlDialog({
       }
 
       setGeneratedUrl(result.shortUrl);
+      setGeneratedExpiresAt(result.expiresAt || '');
       const nextHistory = saveShortUrlHistoryItem({
         shortUrl: result.shortUrl,
         mode,
@@ -329,7 +339,6 @@ export function ShortUrlDialog({
                   <SelectItem value="24h">{t('ttlOptions.24h')}</SelectItem>
                   <SelectItem value="7d">{t('ttlOptions.7d')}</SelectItem>
                   <SelectItem value="30d">{t('ttlOptions.30d')}</SelectItem>
-                  <SelectItem value="365d">{t('ttlOptions.365d')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -419,6 +428,13 @@ export function ShortUrlDialog({
                   )}
                 </Button>
               </div>
+
+              {formattedExpiry && (
+                <p className="flex items-center gap-1.5 text-xs text-neo-muted dark:text-neo-mutedLight">
+                  <Clock className="w-3.5 h-3.5 shrink-0" />
+                  {t('expiresNotice', { date: formattedExpiry })}
+                </p>
+              )}
 
               {allClientSchemes && (
                 <div className="space-y-2 pt-1">

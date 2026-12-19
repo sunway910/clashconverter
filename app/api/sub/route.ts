@@ -9,7 +9,8 @@ import { getResponseHeadersForFormat } from '@/lib/shorturl/response-headers';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const MAX_MERGED_URLS = 10;
+// Hard cap to keep /api/sub from being used as a bulk open proxy
+const MAX_MERGED_URLS = 5;
 
 /**
  * Stateless Dynamic Subscription Conversion Endpoint (sub-web / subconverter style)

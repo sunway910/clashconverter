@@ -6,9 +6,11 @@ compatibility_flags = ["nodejs_compat"]
 directory = ".open-next/assets"
 binding = "ASSETS"
 
-# Optional: Cloudflare KV Namespace for persistent Short URL storage (MyUrls engine)
-# Create with: npx wrangler kv namespace create SHORT_URLS
-# Then uncomment and fill in your KV namespace ID:
-# [[kv_namespaces]]
-# binding = "SHORT_URLS"
-# id = "YOUR_KV_NAMESPACE_ID"
+# Optional: Cloudflare KV for persistent Short URL storage.
+# Binding names auto-detected: SHORT_URLS or ClashConverterKV (or set var SHORT_URL_KV_BINDING).
+# Option A: add the binding in the Cloudflare dashboard (Settings -> Bindings).
+#   Note: `wrangler deploy` may overwrite dashboard-only bindings; verify after deploying.
+# Option B: declare it here. A KV namespace id is an identifier, not a secret.
+[[kv_namespaces]]
+binding = "ClashConverterKV"
+id = "d676a9c8934647f6a7909bbf131a5d37"

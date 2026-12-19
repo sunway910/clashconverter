@@ -669,8 +669,7 @@
     "ttlOptions": {
       "24h": "24 Hours",
       "7d": "7 Days",
-      "30d": "30 Days",
-      "365d": "1 Year (MyUrls Default)"
+      "30d": "30 Days (Maximum)"
     },
     "backendLabel": "Shortener Service",
     "backends": {
@@ -678,7 +677,8 @@
       "envMyurls": "Configured MyUrls Server",
       "custom": "Custom MyUrls API Endpoint..."
     },
-    "privacyNotice": "Nothing is uploaded until you click Generate. Short links automatically expire after the selected duration and are blocked from search/AI crawlers.",
+    "privacyNotice": "Nothing is uploaded until you click Generate. Links expire automatically after the selected period (default 7 days, maximum 30 days) and are then permanently deleted. They are blocked from search/AI crawlers.",
+    "expiresNotice": "This link expires on {date} and will then be permanently deleted. Generate a new one afterwards.",
     "generateButton": "Generate Short Link",
     "generating": "Generating...",
     "copyButton": "Copy",

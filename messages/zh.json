@@ -669,8 +669,7 @@
     "ttlOptions": {
       "24h": "24 小时",
       "7d": "7 天",
-      "30d": "30 天",
-      "365d": "1 年（MyUrls 默认）"
+      "30d": "30 天（最长）"
     },
     "backendLabel": "短链服务后端",
     "backends": {
@@ -678,7 +677,8 @@
       "envMyurls": "预设 MyUrls 服务",
       "custom": "自定义 MyUrls 接口地址..."
     },
-    "privacyNotice": "仅在点击「生成短链」时创建，到期自动销毁，且已通过 robots.txt 与 noindex 屏蔽所有搜索引擎与 AI 爬虫。",
+    "privacyNotice": "仅在点击「生成短链」时创建。短链到期后会自动永久删除（默认 7 天，最长 30 天），并已通过 robots.txt 与 noindex 屏蔽搜索引擎与 AI 爬虫。",
+    "expiresNotice": "此短链将于 {date} 过期并被永久删除，到期后请重新生成。",
     "generateButton": "生成并复制短链",
     "generating": "正在生成...",
     "copyButton": "复制",
