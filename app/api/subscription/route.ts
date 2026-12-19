@@ -151,6 +151,7 @@ export async function GET(request: NextRequest) {
       return errorResponse(`HTTP ${response.status}: ${response.statusText}`, 502);
     }
 
+<<<<<<< HEAD
     // Body read stays inside the same timeout budget
     const content = await readBodyWithCap(response);
     clearTimeout(timeoutId);
@@ -161,6 +162,76 @@ export async function GET(request: NextRequest) {
     }
 
     // Return the content
+=======
+    // Validate URL format & guard against SSRF (private/loopback hosts)
+    const validation = validateExternalHttpUrl(url);
+    if (!validation.valid || !validation.url) {
+      return NextResponse.json(
+        { error: validation.error || 'Invalid URL format' },
+        { status: 400 }
+      );
+    }
+    const validatedUrl = validation.url;
+
+    // Set timeout for fetch
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000); // 15 second timeout
+
+    try {
+      // Fetch subscription content from the server (bypasses CORS)
+      const response = await fetch(validatedUrl.toString(), {
+        signal: controller.signal,
+        headers: {
+          'User-Agent': 'ClashConverter/1.0',
+        },
+      });
+
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        return NextResponse.json(
+          { error: `HTTP ${response.status}: ${response.statusText}` },
+          { status: 502 }
+        );
+      }
+
+      const content = await response.text();
+
+      // Check if content is empty
+      if (!content || content.trim().length === 0) {
+        return NextResponse.json(
+          { error: 'Empty response from subscription server' },
+          { status: 502 }
+        );
+      }
+
+      // Return the content
+      return NextResponse.json(
+        { content },
+        {
+          status: 200,
+          headers: {
+            'Cache-Control': 'no-store, must-revalidate',
+          },
+        }
+      );
+    } catch (fetchError) {
+      clearTimeout(timeoutId);
+
+      if (fetchError instanceof Error && fetchError.name === 'AbortError') {
+        return NextResponse.json(
+          { error: 'Request timeout - subscription server did not respond within 15 seconds' },
+          { status: 504 }
+        );
+      }
+
+      return NextResponse.json(
+        { error: `Failed to fetch subscription: ${fetchError instanceof Error ? fetchError.message : 'Unknown error'}` },
+        { status: 502 }
+      );
+    }
+  } catch (error) {
+>>>>>>> 7e46178 (feat(api): add /api/sub dynamic subscription endpoint and MyUrls /short & /s/[key] routes)
     return NextResponse.json(
       { content },
       {

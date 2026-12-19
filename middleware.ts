@@ -44,12 +44,14 @@ const intlMiddleware = createMiddleware({
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Skip middleware for non-page routes
+  // Skip middleware for non-page routes and short URL endpoints (/short, /s/:key)
   if (pathname.startsWith('/api') ||
+      pathname === '/short' ||
+      pathname.startsWith('/s/') ||
       pathname.startsWith('/_next') ||
       pathname.startsWith('/_vercel') ||
       pathname.includes('.')) {
-    return intlMiddleware(request);
+    return NextResponse.next();
   }
 
   // For root path, detect preferred locale and redirect
@@ -78,5 +80,5 @@ export async function middleware(request: NextRequest) {
 
 // Matcher configuration for Edge Middleware
 export const config = {
-  matcher: ['/', '/((?!api|_next|_vercel|.*\\..*).*)']
+  matcher: ['/', '/((?!api|short|s/|_next|_vercel|.*\\..*).*)']
 };

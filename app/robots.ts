@@ -30,12 +30,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: ['/', '/llms.txt', '/llms-full.txt'],
-        disallow: ['/api/', '/_next/', '/static/'],
+        disallow: ['/api/', '/short', '/s/', '/_next/', '/static/'],
       },
       {
         userAgent: ['Googlebot', 'Bingbot', ...AI_CRAWLERS],
         allow: ['/', '/llms.txt', '/llms-full.txt'],
-        disallow: ['/api/', '/_next/', '/static/'],
+        disallow: ['/api/', '/short', '/s/', '/_next/', '/static/'],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,

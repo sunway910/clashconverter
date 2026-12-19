@@ -5,3 +5,10 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
+
+# Optional: Cloudflare KV Namespace for persistent Short URL storage (MyUrls engine)
+# Create with: npx wrangler kv namespace create SHORT_URLS
+# Then uncomment and fill in your KV namespace ID:
+# [[kv_namespaces]]
+# binding = "SHORT_URLS"
+# id = "YOUR_KV_NAMESPACE_ID"
