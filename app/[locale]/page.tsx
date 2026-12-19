@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Info, Download } from 'lucide-react';
 import { JSONLDStructuredData } from '@/components/seo/seo-head';
+import { GeoSummarySection } from '@/components/seo/geo-summary-section';
 import { locales } from '@/i18n';
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
@@ -37,23 +38,21 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
           {/* Navigation - Clean buttons, no rounded excess */}
           <nav className="flex items-center gap-1 md:gap-2" aria-label="Main navigation">
-            <Link href="/resources">
-              <button
-                className="group flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-neo-muted dark:text-neo-mutedLight hover:text-neo-foreground dark:hover:text-white transition-colors duration-200 border border-transparent hover:border-neo-border dark:hover:border-neo-borderDark rounded-neoMd"
-                aria-label={t('resources.menuTitle')}
-              >
-                <Download className="w-4 h-4" />
-                <span className="hidden sm:inline">{t('resources.menuTitle')}</span>
-              </button>
+            <Link
+              href={`/${locale}/resources`}
+              className="group flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-neo-muted dark:text-neo-mutedLight hover:text-neo-foreground dark:hover:text-white transition-colors duration-200 border border-transparent hover:border-neo-border dark:hover:border-neo-borderDark rounded-neoMd"
+              aria-label={t('resources.menuTitle')}
+            >
+              <Download className="w-4 h-4" />
+              <span className="hidden sm:inline">{t('resources.menuTitle')}</span>
             </Link>
-            <Link href="/about">
-              <button
-                className="group flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-neo-muted dark:text-neo-mutedLight hover:text-neo-foreground dark:hover:text-white transition-colors duration-200 border border-transparent hover:border-neo-border dark:hover:border-neo-borderDark rounded-neoMd"
-                aria-label={t('about')}
-              >
-                <Info className="w-4 h-4" />
-                <span className="hidden sm:inline">{t('about')}</span>
-              </button>
+            <Link
+              href={`/${locale}/about`}
+              className="group flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-neo-muted dark:text-neo-mutedLight hover:text-neo-foreground dark:hover:text-white transition-colors duration-200 border border-transparent hover:border-neo-border dark:hover:border-neo-borderDark rounded-neoMd"
+              aria-label={t('about')}
+            >
+              <Info className="w-4 h-4" />
+              <span className="hidden sm:inline">{t('about')}</span>
             </Link>
 
             {/* Separator - sharp line */}
@@ -68,12 +67,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* Main Content - Entrance animation */}
       <main className="relative z-0 animate-neo-enter">
         <Converter />
+<<<<<<< HEAD
         <HomeContent />
+=======
+        <GeoSummarySection locale={locale} />
+>>>>>>> 0622efd (feat(geo): enhance SSR citability, semantic H1s, and protocol compatibility matrices)
         <JSONLDStructuredData locale={locale} type="all" pageType="home" />
       </main>
 
-      {/* Footer Accent Line - structural element */}
-      <footer className="fixed bottom-0 left-0 right-0 h-px bg-neo-border dark:bg-neo-borderDark" />
+      {/* Structural bottom accent line */}
+      <div aria-hidden="true" className="fixed bottom-0 left-0 right-0 h-px bg-neo-border dark:bg-neo-borderDark" />
     </div>
   );
 }

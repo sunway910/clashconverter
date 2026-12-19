@@ -3,6 +3,8 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { LanguageToggle } from '@/components/language-toggle';
 import { JSONLDStructuredData } from '@/components/seo/seo-head';
 import { seoConfig } from '@/lib/seo';
+import { JSONLDStructuredData } from '@/components/seo/seo-head';
+import { setRequestLocale } from 'next-intl/server';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
@@ -14,7 +16,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { locale } = await params;
   const isZh = locale === 'zh';
-  const localizedPath = isZh ? '/zh/resources' : '/resources';
+  const localizedPath = isZh ? '/zh/resources' : '/en/resources';
   const canonicalUrl = `${seoConfig.siteUrl}${localizedPath}`;
 
   const metadata = {
@@ -119,7 +121,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       siteName: seoConfig.siteName,
       images: [
         {
-          url: seoConfig.ogImage,
+          url: `${seoConfig.siteUrl}${seoConfig.ogImage}`,
           width: 1200,
           height: 630,
           alt: seoConfig.ogImageAlt
@@ -130,14 +132,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: 'summary_large_image',
       title: meta.title,
       description: meta.description,
-      images: [seoConfig.ogImage],
+      images: [`${seoConfig.siteUrl}${seoConfig.ogImage}`],
       creator: seoConfig.twitterHandle
     },
     alternates: {
       canonical: canonicalUrl,
       languages: {
-        'en': `${seoConfig.siteUrl}/resources`,
-        'zh': `${seoConfig.siteUrl}/zh/resources`
+        'en': `${seoConfig.siteUrl}/en/resources`,
+        'zh': `${seoConfig.siteUrl}/zh/resources`,
+        'x-default': `${seoConfig.siteUrl}/en/resources`
       }
     }
   };
@@ -145,12 +148,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ResourcesPage({ params }: PageProps) {
   const { locale } = await params;
+<<<<<<< HEAD
+=======
+  setRequestLocale(locale);
+  const homePath = locale === 'zh' ? '/zh' : '/en';
+>>>>>>> 0622efd (feat(geo): enhance SSR citability, semantic H1s, and protocol compatibility matrices)
 
   return (
     <div className="min-h-screen bg-stone-50 dark:bg-stone-950">
       <header className="sticky top-0 z-50 w-full border-b border-stone-200 bg-stone-50/80 backdrop-blur supports-[backdrop-filter]:bg-stone-50/60 dark:border-stone-800 dark:bg-stone-950/80 dark:supports-[backdrop-filter]:bg-stone-950/60">
         <div className="mx-auto flex h-14 items-center justify-between px-4 md:px-8 lg:max-w-6xl">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href={homePath} className="flex items-center gap-2">
             <Image src="/clash_converter_linear.svg" alt="ClashConverter" width={180} height={60} />
           </Link>
           <div className="flex items-center gap-1 md:gap-2">
@@ -159,8 +167,15 @@ export default async function ResourcesPage({ params }: PageProps) {
           </div>
         </div>
       </header>
+<<<<<<< HEAD
       <ResourcesContent />
       <JSONLDStructuredData locale={locale} type="all" pageType="resources" />
+=======
+      <main>
+        <ResourcesContent locale={locale} />
+        <JSONLDStructuredData locale={locale} type="all" pageType="resources" />
+      </main>
+>>>>>>> 0622efd (feat(geo): enhance SSR citability, semantic H1s, and protocol compatibility matrices)
     </div>
   );
 }

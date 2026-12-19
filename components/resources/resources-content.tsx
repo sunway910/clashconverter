@@ -1,11 +1,9 @@
 /**
  * Resources Page Content Component
- * Displays proxy clients and installation scripts for proxy nodes
+ * Server-rendered for optimal GEO & AI Search Citability
  */
 
-'use client';
-
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import {
   Card,
   CardContent,
@@ -75,14 +73,15 @@ const proxyScripts = [
   },
 ] as const;
 
-export function ResourcesContent() {
-  const t = useTranslations();
+export async function ResourcesContent({ locale = 'en' }: { locale?: string }) {
+  const t = await getTranslations();
+  const homePath = locale === 'zh' ? '/zh' : '/en';
 
   return (
     <section className="w-full max-w-6xl mx-auto px-4 py-12 md:py-16">
       {/* Back button */}
       <div className="mb-8">
-        <Link href="/">
+        <Link href={homePath}>
           <Button variant="ghost" size="sm" className="gap-2">
             <ArrowLeft className="w-4 h-4" />
             <span className="hidden sm:inline">{t('backToHome')}</span>
@@ -299,7 +298,7 @@ export function ResourcesContent() {
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {t.raw('resources.detectors.tools').map((tool: { name: string; desc: string; url: string }, index: number) => (
+          {(t.raw('resources.detectors.tools') as Array<{ name: string; desc: string; url: string }>).map((tool, index: number) => (
             <Card
               key={index}
               className="group flex flex-col hover:border-stone-400 dark:hover:border-stone-600 hover:shadow-lg transition-all duration-200 h-full"
@@ -354,7 +353,7 @@ export function ResourcesContent() {
         <p className="text-stone-600 dark:text-stone-400 mb-6 max-w-xl mx-auto">
           {t('resources.cta.description')}
         </p>
-        <Link href="/">
+        <Link href={homePath}>
           <Button size="lg" className="bg-stone-900 dark:bg-stone-100 text-stone-100 dark:text-stone-900 hover:bg-stone-800 dark:hover:bg-stone-200">
             {t('resources.cta.button')}
           </Button>
