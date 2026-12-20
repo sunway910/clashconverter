@@ -17,8 +17,7 @@
     "privacy": "隐私政策",
     "terms": "服务条款",
     "connectTitle": "保持联系",
-    "agentsTitle": "Agents 文档",
-    "tagline": "免费、纯前端的代理链接与 Clash / Sing-Box / Surge / Loon 配置转换工具，数据永不上传。"
+    "agentsTitle": "Agents 文档"
   },
   "privacyPage": {
     "title": "隐私政策",
@@ -649,7 +648,6 @@
   "shortUrl": {
     "buttonLabel": "短链",
     "title": "生成短链与客户端订阅分享",
-    "description": "一键生成客户端可订阅的短链接或网页分享短链（兼容 CareyWang/MyUrls 与 sub-web 协议）。",
     "modeLabel": "分享模式",
     "modes": {
       "dynamicSub": "动态订阅短链（随原机场订阅实时更新）",
@@ -677,7 +675,7 @@
       "envMyurls": "预设 MyUrls 服务",
       "custom": "自定义 MyUrls 接口地址..."
     },
-    "privacyNotice": "仅在点击「生成短链」时创建。短链到期后会自动永久删除（默认 7 天，最长 30 天），并已通过 robots.txt 与 noindex 屏蔽搜索引擎与 AI 爬虫。",
+    "privacyNotice": "注意：点击「生成短链」会将您的节点、订阅链接或配置数据上传至服务器临时存储。短链到期后会自动永久删除（默认 7 天，最长 30 天），并已屏蔽搜索引擎与 AI 爬虫。",
     "expiresNotice": "此短链将于 {date} 过期并被永久删除，到期后请重新生成。",
     "generateButton": "生成并复制短链",
     "generating": "正在生成...",
@@ -834,46 +832,136 @@
     "protocols": {
       "title": "支持的代理协议",
       "items": [
-        { "name": "Shadowsocks (SS)", "desc": "将 SS 链接转换为 Clash 格式 - 支持 AES、chacha20 等加密方式" },
-        { "name": "ShadowsocksR (SSR)", "desc": "转换带有 protocol、obfs 等自定义参数的 SSR 链接" },
-        { "name": "VMess", "desc": "转换 V2Ray 和 V2RayN 客户端常用的 VMess 链接" },
-        { "name": "VLESS", "desc": "转换 VLESS 链接 - Clash Meta/Mihomo 支持的轻量级协议" },
-        { "name": "Trojan", "desc": "转换带有 TLS 认证的 Trojan 链接 - 支持 Trojan-Go 的 ws/gRPC 传输层与 Shadowsocks 中转" },
-        { "name": "WireGuard", "desc": "转换 WireGuard 链接，支持完整配置：公私钥、allowed-ips、reserved、MTU（Clash Meta/Premium 与 Sing-Box）" },
-        { "name": "AnyTLS", "desc": "转换 AnyTLS 链接 - Clash Meta (Mihomo) 与 Sing-Box 支持的新型 TLS 协议" },
-        { "name": "TUIC v5", "desc": "转换 TUIC v5 链接（uuid + password 双凭证），支持拥塞控制、ALPN 与 UDP 中继模式 - Clash Meta (Mihomo) 与 Sing-Box 支持" },
-        { "name": "Hysteria", "desc": "转换带有 QUIC 协议支持的 Hysteria v1 链接" },
-        { "name": "Hysteria2", "desc": "转换 Hysteria2 链接 - 性能提升的最新版本" },
-        { "name": "HTTP 代理", "desc": "转换带有用户名和密码认证的 HTTP/HTTPS 代理链接" },
-        { "name": "SOCKS5", "desc": "转换带或不带认证的 SOCKS5 代理链接" }
+        {
+          "name": "Shadowsocks (SS)",
+          "desc": "将 SS 链接转换为 Clash 格式 - 支持 AES、chacha20 等加密方式"
+        },
+        {
+          "name": "ShadowsocksR (SSR)",
+          "desc": "转换带有 protocol、obfs 等自定义参数的 SSR 链接"
+        },
+        {
+          "name": "VMess",
+          "desc": "转换 V2Ray 和 V2RayN 客户端常用的 VMess 链接"
+        },
+        {
+          "name": "VLESS",
+          "desc": "转换 VLESS 链接 - Clash Meta/Mihomo 支持的轻量级协议"
+        },
+        {
+          "name": "Trojan",
+          "desc": "转换带有 TLS 认证的 Trojan 链接 - 支持 Trojan-Go 的 ws/gRPC 传输层与 Shadowsocks 中转"
+        },
+        {
+          "name": "WireGuard",
+          "desc": "转换 WireGuard 链接，支持完整配置：公私钥、allowed-ips、reserved、MTU（Clash Meta/Premium 与 Sing-Box）"
+        },
+        {
+          "name": "AnyTLS",
+          "desc": "转换 AnyTLS 链接 - Clash Meta (Mihomo) 与 Sing-Box 支持的新型 TLS 协议"
+        },
+        {
+          "name": "TUIC v5",
+          "desc": "转换 TUIC v5 链接（uuid + password 双凭证），支持拥塞控制、ALPN 与 UDP 中继模式 - Clash Meta (Mihomo) 与 Sing-Box 支持"
+        },
+        {
+          "name": "Hysteria",
+          "desc": "转换带有 QUIC 协议支持的 Hysteria v1 链接"
+        },
+        {
+          "name": "Hysteria2",
+          "desc": "转换 Hysteria2 链接 - 性能提升的最新版本"
+        },
+        {
+          "name": "HTTP 代理",
+          "desc": "转换带有用户名和密码认证的 HTTP/HTTPS 代理链接"
+        },
+        {
+          "name": "SOCKS5",
+          "desc": "转换带或不带认证的 SOCKS5 代理链接"
+        }
       ]
     },
     "howToUse": {
       "title": "如何使用我们的转换器",
       "steps": [
-        { "title": "粘贴您的代理链接", "desc": "在输入框中输入您的代理链接。每个链接应单独一行。支持的格式包括 ss://、ssr://、vmess://、vless://、trojan://、hysteria://、hysteria2://、wireguard://、anytls://、tuic://、http:// 和 socks5://" },
-        { "title": "选择输出格式", "desc": "在 Clash Meta (Mihomo) 完整协议支持、Clash Premium 遗留兼容性、Sing-Box、Surge 5、Loon、QuantumultX 或 Surfboard 格式之间选择。每种格式有不同的协议支持。" },
-        { "title": "转换和下载", "desc": "点击转换按钮，您的配置将立即生成。然后您可以下载配置文件或将其复制到剪贴板。" }
+        {
+          "title": "粘贴您的代理链接",
+          "desc": "在输入框中输入您的代理链接。每个链接应单独一行。支持的格式包括 ss://、ssr://、vmess://、vless://、trojan://、hysteria://、hysteria2://、wireguard://、anytls://、tuic://、http:// 和 socks5://"
+        },
+        {
+          "title": "选择输出格式",
+          "desc": "在 Clash Meta (Mihomo) 完整协议支持、Clash Premium 遗留兼容性、Sing-Box、Surge 5、Loon、QuantumultX 或 Surfboard 格式之间选择。每种格式有不同的协议支持。"
+        },
+        {
+          "title": "转换和下载",
+          "desc": "点击转换按钮，您的配置将立即生成。然后您可以下载配置文件或将其复制到剪贴板。"
+        }
       ]
     },
     "faq": {
       "title": "常见问题",
       "items": [
-        { "q": "什么是 Clash 转换器？", "a": "Clash 转换器是一个免费的在线工具，可以将各种代理协议（SS、SSR、VMess、VLESS、Trojan、Hysteria、Hysteria2、WireGuard、AnyTLS、TUIC v5、HTTP、SOCKS5）转换为 Clash Meta (Mihomo)、Clash Premium、Sing-Box、Surge 5、Surfboard、Loon、QuantumultX 配置格式。支持 Clash Meta (Mihomo)、Clash Premium、Sing-Box、Surge 5、Surfboard、Loon、QuantumultX 内核。" },
-        { "q": "Clash 转换器安全吗？", "a": "是的，Clash 转换器完全安全且注重隐私。所有转换都在您的浏览器客户端进行。您的代理配置永远不会上传到任何服务器，确保完全的隐私和安全。" },
-        { "q": "支持哪些代理协议？", "a": "Clash 转换器支持 12 种代理协议：Shadowsocks (SS)、ShadowsocksR (SSR)、VMess、VLESS、Trojan、Hysteria、Hysteria2、TUIC v5、HTTP、SOCKS5、WireGuard 和 AnyTLS。可以双向转换到和从 Clash YAML 格式。" },
-        { "q": "Clash Meta 和 Clash Premium 有什么区别？", "a": "Clash Meta (Mihomo) 是积极维护的版本，支持所有现代协议，包括 VLESS、Hysteria 和 Hysteria2。Clash Premium 是原始内核，不再维护，不支持这些新协议。" },
-        { "q": "如何将代理链接转换为 Clash 格式？", "a": "只需将您的代理链接（每行一个）粘贴到输入框中。每个链接应采用 ss://base64#name、vmess://base64#name 等格式。点击「转换」按钮，Clash YAML 配置将立即生成。" },
-        { "q": "我可以将 Clash YAML 转换回代理链接吗？", "a": "可以！点击「切换方向」按钮，从「代理转 YAML」模式切换到「YAML 转代理」模式。粘贴您的 Clash YAML 配置，工具将提取所有代理节点并转换回可分享的链接。" },
-        { "q": "为什么应该使用这个 Clash 转换器？", "a": "我们的 Clash 转换器提供最全面的协议支持，完全在浏览器中工作以保护隐私，没有限制或注册要求，并定期更新以支持最新的代理协议。" },
-        { "q": "这适用于 Clash Verge 和其他客户端吗？", "a": "是的！YAML 输出与所有基于 Clash 的客户端兼容，包括 Clash Verge、Clash Nyanpasu、Clash for Android、Clash for Windows 以及其他使用 Clash Meta (Mihomo) 或 Clash Premium 内核的客户端。" },
-        { "q": "什么是 Sing-Box，为什么要使用它？", "a": "Sing-Box 是一个支持多种协议和平台的通用代理平台。它积极维护，支持 Android、iOS、Windows、macOS 和 Linux。Sing-Box 支持 SS、VMess、VLESS、Trojan、Hysteria、Hysteria2 和 HTTP 协议。如果您需要跨平台兼容性或喜欢 JSON 配置格式，可以使用 Sing-Box。" },
-        { "q": "Sing-Box 输出支持哪些协议？", "a": "Sing-Box 输出支持 12 种协议中的 11 种：SS、VMess、VLESS、Trojan、Hysteria、Hysteria2、HTTP、SOCKS5、WireGuard、AnyTLS 和 TUIC v5。Sing-Box 内核不支持 SSR - SSR 节点会被过滤并通过通知明确提示，而不是被静默转换。" },
-        { "q": "什么是 Loon，支持哪些协议？", "a": "Loon 是功能强大的 iOS 代理客户端，支持高级功能和规则自定义。支持 SS、SSR、VMess、Trojan、Hysteria2、TUIC v5 协议（Loon 3.1+）。不支持 VLESS、Hysteria (v1)、HTTP、SOCKS5。" },
-        { "q": "什么是 QuantumultX，支持哪些协议？", "a": "QuantumultX 是流行的 iOS 代理客户端，支持强大的规则过滤和重写功能。支持 SS、SSR、VMess、Trojan、HTTP、SOCKS5 协议。不支持 VLESS、Hysteria、Hysteria2。" },
-        { "q": "什么是 Surfboard，支持哪些协议？", "a": "Surfboard 是专业的 Android 代理客户端，基于 Surge 格式。支持 SS、VMess、Trojan、HTTP、SOCKS5、Hysteria2 协议。不支持 SSR、VLESS、Hysteria (v1)。" },
-        { "q": "什么是 Surge，支持哪些协议？", "a": "Surge 是 Apple 平台的专业代理客户端。我们的 Surge 5 输出支持 SS、VMess、Trojan、HTTP、SOCKS5、Hysteria2 和 TUIC v5（需要 Surge 5.8+）；SSR 会包装为外部 ssr-local 条目。VLESS、Hysteria (v1)、WireGuard 和 AnyTLS 会被过滤。" },
-        { "q": "为什么无法在 ShadowRocket 中探测 Hy2 节点的延迟", "a": "请在 App 中修改配置: 设置 – 延迟测试方法 - CONNNECT" }
+        {
+          "q": "什么是 Clash 转换器？",
+          "a": "Clash 转换器是一个免费的在线工具，可以将各种代理协议（SS、SSR、VMess、VLESS、Trojan、Hysteria、Hysteria2、WireGuard、AnyTLS、TUIC v5、HTTP、SOCKS5）转换为 Clash Meta (Mihomo)、Clash Premium、Sing-Box、Surge 5、Surfboard、Loon、QuantumultX 配置格式。支持 Clash Meta (Mihomo)、Clash Premium、Sing-Box、Surge 5、Surfboard、Loon、QuantumultX 内核。"
+        },
+        {
+          "q": "Clash 转换器安全吗？",
+          "a": "是的，Clash 转换器完全安全且注重隐私。所有转换都在您的浏览器客户端进行。您的代理配置永远不会上传到任何服务器，确保完全的隐私和安全。"
+        },
+        {
+          "q": "支持哪些代理协议？",
+          "a": "Clash 转换器支持 12 种代理协议：Shadowsocks (SS)、ShadowsocksR (SSR)、VMess、VLESS、Trojan、Hysteria、Hysteria2、TUIC v5、HTTP、SOCKS5、WireGuard 和 AnyTLS。可以双向转换到和从 Clash YAML 格式。"
+        },
+        {
+          "q": "Clash Meta 和 Clash Premium 有什么区别？",
+          "a": "Clash Meta (Mihomo) 是积极维护的版本，支持所有现代协议，包括 VLESS、Hysteria 和 Hysteria2。Clash Premium 是原始内核，不再维护，不支持这些新协议。"
+        },
+        {
+          "q": "如何将代理链接转换为 Clash 格式？",
+          "a": "只需将您的代理链接（每行一个）粘贴到输入框中。每个链接应采用 ss://base64#name、vmess://base64#name 等格式。点击「转换」按钮，Clash YAML 配置将立即生成。"
+        },
+        {
+          "q": "我可以将 Clash YAML 转换回代理链接吗？",
+          "a": "可以！点击「切换方向」按钮，从「代理转 YAML」模式切换到「YAML 转代理」模式。粘贴您的 Clash YAML 配置，工具将提取所有代理节点并转换回可分享的链接。"
+        },
+        {
+          "q": "为什么应该使用这个 Clash 转换器？",
+          "a": "我们的 Clash 转换器提供最全面的协议支持，完全在浏览器中工作以保护隐私，没有限制或注册要求，并定期更新以支持最新的代理协议。"
+        },
+        {
+          "q": "这适用于 Clash Verge 和其他客户端吗？",
+          "a": "是的！YAML 输出与所有基于 Clash 的客户端兼容，包括 Clash Verge、Clash Nyanpasu、Clash for Android、Clash for Windows 以及其他使用 Clash Meta (Mihomo) 或 Clash Premium 内核的客户端。"
+        },
+        {
+          "q": "什么是 Sing-Box，为什么要使用它？",
+          "a": "Sing-Box 是一个支持多种协议和平台的通用代理平台。它积极维护，支持 Android、iOS、Windows、macOS 和 Linux。Sing-Box 支持 SS、VMess、VLESS、Trojan、Hysteria、Hysteria2 和 HTTP 协议。如果您需要跨平台兼容性或喜欢 JSON 配置格式，可以使用 Sing-Box。"
+        },
+        {
+          "q": "Sing-Box 输出支持哪些协议？",
+          "a": "Sing-Box 输出支持 12 种协议中的 11 种：SS、VMess、VLESS、Trojan、Hysteria、Hysteria2、HTTP、SOCKS5、WireGuard、AnyTLS 和 TUIC v5。Sing-Box 内核不支持 SSR - SSR 节点会被过滤并通过通知明确提示，而不是被静默转换。"
+        },
+        {
+          "q": "什么是 Loon，支持哪些协议？",
+          "a": "Loon 是功能强大的 iOS 代理客户端，支持高级功能和规则自定义。支持 SS、SSR、VMess、Trojan、Hysteria2、TUIC v5 协议（Loon 3.1+）。不支持 VLESS、Hysteria (v1)、HTTP、SOCKS5。"
+        },
+        {
+          "q": "什么是 QuantumultX，支持哪些协议？",
+          "a": "QuantumultX 是流行的 iOS 代理客户端，支持强大的规则过滤和重写功能。支持 SS、SSR、VMess、Trojan、HTTP、SOCKS5 协议。不支持 VLESS、Hysteria、Hysteria2。"
+        },
+        {
+          "q": "什么是 Surfboard，支持哪些协议？",
+          "a": "Surfboard 是专业的 Android 代理客户端，基于 Surge 格式。支持 SS、VMess、Trojan、HTTP、SOCKS5、Hysteria2 协议。不支持 SSR、VLESS、Hysteria (v1)。"
+        },
+        {
+          "q": "什么是 Surge，支持哪些协议？",
+          "a": "Surge 是 Apple 平台的专业代理客户端。我们的 Surge 5 输出支持 SS、VMess、Trojan、HTTP、SOCKS5、Hysteria2 和 TUIC v5（需要 Surge 5.8+）；SSR 会包装为外部 ssr-local 条目。VLESS、Hysteria (v1)、WireGuard 和 AnyTLS 会被过滤。"
+        },
+        {
+          "q": "为什么无法在 ShadowRocket 中探测 Hy2 节点的延迟",
+          "a": "请在 App 中修改配置: 设置 – 延迟测试方法 - CONNNECT"
+        }
       ]
     },
     "cta": {

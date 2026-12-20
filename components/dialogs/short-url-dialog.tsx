@@ -258,9 +258,6 @@ export function ShortUrlDialog({
             <Link2 className="w-5 h-5" />
             {t('title')}
           </DialogTitle>
-          <DialogDescription className="text-neo-muted dark:text-neo-mutedLight">
-            {t('description')}
-          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 py-1">

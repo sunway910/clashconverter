@@ -44,9 +44,6 @@ export function Footer() {
             <span className="neo-label text-neo-muted dark:text-neo-muted-light tracking-wide">
               CLASH CONVERTER
             </span>
-            <p className="text-sm text-neo-muted dark:text-neo-muted-light max-w-xs">
-              {t('tagline')}
-            </p>
             <p className="text-sm text-neo-muted dark:text-neo-muted-light font-medium">
               © {currentYear} {tFooter('rights')}
             </p>

@@ -17,8 +17,7 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "connectTitle": "Connect",
-    "agentsTitle": "Agents",
-    "tagline": "Free client-side converter for proxy links and Clash, Sing-Box, Surge, Loon configs. Your data never leaves your browser."
+    "agentsTitle": "Agents"
   },
   "privacyPage": {
     "title": "Privacy Policy",
@@ -649,7 +648,6 @@
   "shortUrl": {
     "buttonLabel": "Short URL",
     "title": "Short Link & Client Subscription",
-    "description": "Generate a short subscription link or shareable editor URL (compatible with CareyWang/MyUrls & sub-web).",
     "modeLabel": "Share Mode",
     "modes": {
       "dynamicSub": "Live Subscription Link (Auto-updates from source)",
@@ -677,7 +675,7 @@
       "envMyurls": "Configured MyUrls Server",
       "custom": "Custom MyUrls API Endpoint..."
     },
-    "privacyNotice": "Nothing is uploaded until you click Generate. Links expire automatically after the selected period (default 7 days, maximum 30 days) and are then permanently deleted. They are blocked from search/AI crawlers.",
+    "privacyNotice": "Notice: Clicking Generate will upload your proxy nodes, subscription URL, or config data to the server for temporary storage. Links expire automatically (default 7 days, max 30 days) and are blocked from search/AI crawlers.",
     "expiresNotice": "This link expires on {date} and will then be permanently deleted. Generate a new one afterwards.",
     "generateButton": "Generate Short Link",
     "generating": "Generating...",
