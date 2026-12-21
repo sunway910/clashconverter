@@ -137,10 +137,11 @@ export async function GET(
       return json;
     }
 
+    const dateStr = new Date().toISOString().slice(0, 10);
     const body = new NextResponse(rendered.content, {
       status: 200,
       headers: {
-        ...getResponseHeadersForFormat(rendered.format, `sub-${record.key}`),
+        ...getResponseHeadersForFormat(rendered.format, `clashconverter-${dateStr}`),
         'Cache-Control': 'private, no-store, must-revalidate',
         'X-Robots-Tag': 'noindex, nofollow',
         ...expiryHeaders,

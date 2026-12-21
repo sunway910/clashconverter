@@ -5,7 +5,14 @@ import { SubscriptionDialog } from '@/components/dialogs/subscription-dialog';
 import { ShortUrlDialog } from '@/components/dialogs/short-url-dialog';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { decodeWebShareHash } from '@/lib/shorturl/client';
+import {
+  buildClientImportSchemeUrl,
+  buildDynamicSubscriptionUrl,
+  decodeWebShareHash,
+  requestShortUrl,
+  saveShortUrlHistoryItem,
+} from '@/lib/shorturl/client';
+import { convert } from '@/lib/core';
 import { ConverterHeader } from './converter-header';
 import { InputSection } from './converter-input-section';
 import { OutputSection } from './converter-output-section';
@@ -66,6 +73,68 @@ export function Converter() {
   });
 
   const [shortUrlDialogOpen, setShortUrlDialogOpen] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+
+  const handleDirectImport = async () => {
+    const schemePreview = buildClientImportSchemeUrl('https://clashconverter.com', outputFormat);
+    if (!schemePreview) {
+      toast.error(t('shortUrl.errors.unsupportedImport'));
+      return;
+    }
+
+    setIsImporting(true);
+    try {
+      const origin = typeof window !== 'undefined' ? window.location.origin : 'https://clashconverter.com';
+      let result: { shortUrl: string; expiresAt?: string };
+
+      if (activeSubscriptionUrl && activeSubscriptionUrl.trim()) {
+        const longUrl = buildDynamicSubscriptionUrl({
+          origin,
+          subscriptionUrl: activeSubscriptionUrl.trim(),
+          targetFormat: outputFormat,
+        });
+        result = await requestShortUrl({
+          endpoint: '/api/short',
+          longUrl,
+          ttl: '7d',
+        });
+        saveShortUrlHistoryItem({
+          shortUrl: result.shortUrl,
+          mode: 'dynamic-sub',
+          format: outputFormat,
+          createdAt: Date.now(),
+          expiresAt: result.expiresAt,
+        });
+      } else {
+        const compactLinks =
+          inputFormat === 'txt' ? input : convert(input, inputFormat, 'txt').output;
+        result = await requestShortUrl({
+          endpoint: '/api/short',
+          sourceInput: compactLinks.trim() ? compactLinks : undefined,
+          content: compactLinks.trim() ? undefined : output,
+          format: outputFormat,
+          ttl: '7d',
+        });
+        saveShortUrlHistoryItem({
+          shortUrl: result.shortUrl,
+          mode: 'snapshot-sub',
+          format: outputFormat,
+          createdAt: Date.now(),
+          expiresAt: result.expiresAt,
+        });
+      }
+
+      const target = buildClientImportSchemeUrl(result.shortUrl, outputFormat);
+      if (target) {
+        window.location.href = target.schemeUrl;
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : t('shortUrl.errors.generateFailed');
+      toast.error(msg);
+    } finally {
+      setIsImporting(false);
+    }
+  };
 
   // Hydrate shared configuration when user opens a `#share=...` link
   useEffect(() => {
@@ -159,6 +228,12 @@ export function Converter() {
             onCopy={handleCopy}
             onDownload={handleDownload}
             onShare={() => setShortUrlDialogOpen(true)}
+            onImport={
+              buildClientImportSchemeUrl('https://clashconverter.com', outputFormat)
+                ? handleDirectImport
+                : undefined
+            }
+            isImporting={isImporting}
             onFormatChange={setOutputFormat}
             formatOptions={outputFormatOptions}
             labels={{
@@ -167,6 +242,7 @@ export function Converter() {
               download: t('download'),
               copy: t('copy'),
               share: t('shortUrl.buttonLabel'),
+              import: t('shortUrl.importButtonLabel'),
             }}
           />
         </div>

@@ -647,6 +647,7 @@
   "copied": "已复制！",
   "shortUrl": {
     "buttonLabel": "短链",
+    "importButtonLabel": "导入",
     "title": "生成短链与客户端订阅分享",
     "modeLabel": "分享模式",
     "modes": {
@@ -694,6 +695,7 @@
       "missingSubUrl": "请输入有效的原始订阅链接（http/https）。",
       "missingEndpoint": "请输入有效的自定义 MyUrls 接口 URL（如 https://example.com/short）。",
       "generateFailed": "短链生成失败，请稍后重试。",
+      "unsupportedImport": "当前输出格式暂不支持一键导入客户端。",
       "copyFailed": "复制失败，请手动选中复制。"
     }
   },

@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Download, Info, Copy, Check, Cpu, Link2 } from 'lucide-react';
+import { Download, Info, Copy, Check, Cpu, Link2, ExternalLink, Loader2 } from 'lucide-react';
 import { PreviewEditor, type LanguageType } from '@/components/preview/preview-editor';
 import { FormatSelector } from './converter-format-selector';
 import { KernelFeatures } from './converter-kernel-features';
@@ -28,6 +28,8 @@ interface OutputSectionProps {
   onCopy: () => void;
   onDownload: () => void;
   onShare?: () => void;
+  onImport?: () => void;
+  isImporting?: boolean;
   onFormatChange: (value: FormatType) => void;
   formatOptions: Array<{ value: FormatType; label: string }>;
   labels: {
@@ -36,6 +38,7 @@ interface OutputSectionProps {
     download: string;
     copy: string;
     share?: string;
+    import?: string;
   };
 }
 
@@ -52,6 +55,8 @@ export const OutputSection = memo(({
   onCopy,
   onDownload,
   onShare,
+  onImport,
+  isImporting = false,
   onFormatChange,
   formatOptions,
   labels,
@@ -84,8 +89,9 @@ export const OutputSection = memo(({
           {/* Accent bar - right side for output */}
           <div className="absolute right-0 top-0 bottom-0 w-0.5 bg-neo-foreground/20 dark:bg-white/20" />
 
-          <CardHeader className="relative z-10 pb-2 px-4 pt-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardHeader className="relative z-10 pb-2 px-4 pt-4 space-y-2">
+            {/* Row 1: Title + Format Selector + Kernel Features Info Button (always visible) */}
+            <div className="flex items-center justify-between gap-2">
               <CardTitle
                 className="flex items-center gap-2 cursor-pointer group select-none"
                 onClick={() => setDialogOpen(true)}
@@ -99,56 +105,74 @@ export const OutputSection = memo(({
                 </span>
               </CardTitle>
 
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                {/* Action Buttons in Card Header (Download, Copy, Short URL) */}
-                <Button
-                  size="sm"
-                  onClick={onDownload}
-                  disabled={itemCount === 0}
-                  className="h-8 px-3 rounded-neoMd bg-neo-foreground dark:bg-white text-neo-canvas dark:text-neo-canvasDark text-xs font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed border-0 hover:opacity-90 gap-1.5"
-                  title={labels.download}
-                >
-                  <Download className="w-3.5 h-3.5 shrink-0" />
-                  <span className="hidden sm:inline">{labels.download}</span>
-                </Button>
+              <FormatSelector
+                value={outputFormat}
+                onChange={onFormatChange}
+                options={formatOptions}
+                infoButton={infoButton}
+              />
+            </div>
 
+            {/* Row 2: Action Buttons in Card Header (Download, Copy, Import, Short URL) */}
+            <div className="flex flex-wrap items-center justify-end gap-1.5">
+              <Button
+                size="sm"
+                onClick={onDownload}
+                disabled={itemCount === 0}
+                className="h-8 px-3 rounded-neoMd bg-neo-foreground dark:bg-white text-neo-canvas dark:text-neo-canvasDark text-xs font-medium transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed border-0 hover:opacity-90 gap-1.5"
+                title={labels.download}
+              >
+                <Download className="w-3.5 h-3.5 shrink-0" />
+                <span>{labels.download}</span>
+              </Button>
+
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={handleCopy}
+                disabled={itemCount === 0}
+                className="h-8 px-2.5 rounded-neoMd bg-transparent hover:bg-neo-border dark:hover:bg-neo-borderDark text-neo-foreground dark:text-white text-xs font-medium border border-neo-border dark:border-neo-borderDark transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
+                title={labels.copy}
+              >
+                {copied ? (
+                  <Check className="w-3.5 h-3.5 text-neo-success shrink-0" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 shrink-0" />
+                )}
+                <span>{labels.copy}</span>
+              </Button>
+
+              {onImport && (
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={handleCopy}
-                  disabled={itemCount === 0}
+                  onClick={onImport}
+                  disabled={isImporting || !(canShare ?? itemCount > 0)}
                   className="h-8 px-2.5 rounded-neoMd bg-transparent hover:bg-neo-border dark:hover:bg-neo-borderDark text-neo-foreground dark:text-white text-xs font-medium border border-neo-border dark:border-neo-borderDark transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
-                  title={labels.copy}
+                  title={labels.import || 'Import'}
                 >
-                  {copied ? (
-                    <Check className="w-3.5 h-3.5 text-neo-success shrink-0" />
+                  {isImporting ? (
+                    <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 shrink-0" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   )}
-                  <span className="hidden md:inline">{labels.copy}</span>
+                  {labels.import && <span>{labels.import}</span>}
                 </Button>
+              )}
 
-                {onShare && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={onShare}
-                    disabled={!(canShare ?? itemCount > 0)}
-                    className="h-8 px-2.5 rounded-neoMd bg-transparent hover:bg-neo-border dark:hover:bg-neo-borderDark text-neo-foreground dark:text-white text-xs font-medium border border-neo-border dark:border-neo-borderDark transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
-                    title={labels.share || 'Short URL'}
-                  >
-                    <Link2 className="w-3.5 h-3.5 shrink-0" />
-                    {labels.share && <span className="hidden md:inline">{labels.share}</span>}
-                  </Button>
-                )}
-
-                <FormatSelector
-                  value={outputFormat}
-                  onChange={onFormatChange}
-                  options={formatOptions}
-                  infoButton={infoButton}
-                />
-              </div>
+              {onShare && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={onShare}
+                  disabled={!(canShare ?? itemCount > 0)}
+                  className="h-8 px-2.5 rounded-neoMd bg-transparent hover:bg-neo-border dark:hover:bg-neo-borderDark text-neo-foreground dark:text-white text-xs font-medium border border-neo-border dark:border-neo-borderDark transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed gap-1.5"
+                  title={labels.share || 'Short URL'}
+                >
+                  <Link2 className="w-3.5 h-3.5 shrink-0" />
+                  {labels.share && <span>{labels.share}</span>}
+                </Button>
+              )}
             </div>
           </CardHeader>
 

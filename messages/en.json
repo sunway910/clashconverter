@@ -647,6 +647,7 @@
   "copied": "Copied!",
   "shortUrl": {
     "buttonLabel": "Short URL",
+    "importButtonLabel": "Import",
     "title": "Short Link & Client Subscription",
     "modeLabel": "Share Mode",
     "modes": {
@@ -694,6 +695,7 @@
       "missingSubUrl": "Please enter one or more source subscription URLs (http/https).",
       "missingEndpoint": "Please enter a valid custom MyUrls API URL.",
       "generateFailed": "Failed to generate short link.",
+      "unsupportedImport": "Direct app import is not supported for this format.",
       "copyFailed": "Failed to copy link."
     }
   },
