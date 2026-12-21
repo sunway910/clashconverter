@@ -161,4 +161,40 @@ describe('ClashYamlGenerator (lib)', () => {
       expect(parsed?.config.port).toBe(2312);
     });
   });
+
+  describe('dynamic region proxy-groups pruning', () => {
+    it('should only emit matching region groups and omit empty ones', () => {
+      const generator = new ClashYamlGenerator();
+      const sgpLink = 'hysteria2://45cf663d-cd77-4674-b1c0-7c2f29ac5d2f@1.123.132.101:30336/?insecure=1&sni=bing.com#sgp-optimize-Hysteria2';
+      const parsed = parseProxyLink(sgpLink);
+      expect(parsed).toBeTruthy();
+
+      const yaml = generator.generate([parsed!.config]);
+
+      // Singapore matches 'sgp' -> kept
+      expect(yaml).toContain('🇸🇬 新加坡');
+      // Other 5 regions have no matching nodes -> omitted completely
+      expect(yaml).not.toContain('🇭🇰 香港');
+      expect(yaml).not.toContain('🇺🇸 美国');
+      expect(yaml).not.toContain('🇯🇵 日本');
+      expect(yaml).not.toContain('🇰🇷 韩国');
+      expect(yaml).not.toContain('🇨🇳 台湾');
+    });
+
+    it('should omit all region groups when no proxy matches any region', () => {
+      const generator = new ClashYamlGenerator();
+      const genericLink = 'ss://YWVzLTI1Ni1nY206cGFzc3dvcmQ=@1.2.3.4:8388#my-generic-node';
+      const parsed = parseProxyLink(genericLink);
+      expect(parsed).toBeTruthy();
+
+      const yaml = generator.generate([parsed!.config]);
+
+      expect(yaml).not.toContain('🇭🇰 香港');
+      expect(yaml).not.toContain('🇺🇸 美国');
+      expect(yaml).not.toContain('🇯🇵 日本');
+      expect(yaml).not.toContain('🇸🇬 新加坡');
+      expect(yaml).not.toContain('🇰🇷 韩国');
+      expect(yaml).not.toContain('🇨🇳 台湾');
+    });
+  });
 });

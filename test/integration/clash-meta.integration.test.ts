@@ -104,8 +104,9 @@ describe('[Integration] Clash Meta Format Conversion', () => {
       // mihomo-only features are present
       expect(output).toContain('include-all: true');
       expect(output).toContain('proxy-server-nameserver:');
-      // Region group + matching rule target (emoji names must stay in sync)
-      expect(output).toContain('🇭🇰 香港');
+      // Matching region group is emitted; empty region groups are pruned
+      expect(output).toContain('🇸🇬 新加坡');
+      expect(output).not.toContain('🇭🇰 香港');
       expect(output).toContain('RULE-SET,youtube,📺 谷歌服务');
       expect(output).toContain('MATCH,🐟 漏网之鱼');
     });

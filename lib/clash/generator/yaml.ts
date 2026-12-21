@@ -47,13 +47,26 @@ function generateProxyGroups(proxyNames: string[], kernel: ClashKernel): string 
   const groups: Record<string, unknown>[] = [];
 
   // Groups that only exist on the meta kernel (rely on include-all / filter)
-  const metaOnlyNames = new Set(
-    PROXY_GROUPS_CONFIG.filter(g => g.metaOnly).map(g => g.name)
+  const omittedGroupNames = new Set<string>(
+    kernel === 'premium'
+      ? PROXY_GROUPS_CONFIG.filter(g => g.metaOnly).map(g => g.name)
+      : []
   );
 
+  // Omit region/filter groups that have no matching nodes in the current proxy list
   for (const group of PROXY_GROUPS_CONFIG) {
-    // Region groups rely on mihomo's include-all + filter, unavailable on Premium
-    if (kernel === 'premium' && group.metaOnly) continue;
+    if (omittedGroupNames.has(group.name)) continue;
+    if (group.filter) {
+      const regex = new RegExp(group.filter, 'i');
+      if (!proxyNames.some(name => regex.test(name))) {
+        omittedGroupNames.add(group.name);
+      }
+    }
+  }
+
+  for (const group of PROXY_GROUPS_CONFIG) {
+    // Skip groups unavailable on this kernel or with no matching nodes
+    if (omittedGroupNames.has(group.name)) continue;
 
     const groupObj: Record<string, unknown> = {
       name: group.name,
@@ -66,11 +79,8 @@ function generateProxyGroups(proxyNames: string[], kernel: ClashKernel): string 
     if (kernel === 'meta' && group.filter) groupObj.filter = group.filter;
     if (kernel === 'meta' && group.includeAll) groupObj['include-all'] = true;
 
-    // Start from static proxies, dropping references to groups not emitted on this kernel
-    let proxies = group.proxies;
-    if (kernel === 'premium') {
-      proxies = proxies.filter(name => !metaOnlyNames.has(name));
-    }
+    // Drop references to omitted groups so no dangling group names remain
+    let proxies = group.proxies.filter(name => !omittedGroupNames.has(name));
 
     // Combine static proxies with all proxies
     if (group.useAllProxies || (kernel === 'premium' && group.premiumUseAllProxies)) {

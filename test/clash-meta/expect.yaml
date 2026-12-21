@@ -1,51 +1,117 @@
-#
-#-------------------------------------------------------------#
-#  author：https://clashconverter.com
-#  create_time：2026-10-12 00:32:24
-#  node num：12
-#-------------------------------------------------------------#
-#
 mixed-port: 7890
 allow-lan: false
 mode: rule
 log-level: info
 ipv6: false
-# 延迟测试只算一次握手时间，数值更真实
 unified-delay: true
-# 并发 TCP 连接，加快建连
 tcp-concurrent: true
-# 开启进程匹配，PROCESS-NAME 规则才能生效 (仅桌面端和 Android 有效)
 find-process-mode: strict
 profile:
-  # 重启后记住上次手动选择的节点
   store-selected: true
   store-fake-ip: true
-
 proxies:
-  - {"type":"ss","name":"v2rayse_test_1","server":"198.57.27.218","port":5004,"cipher":"aes-256-gcm","password":"g5MeD6Ft3CWlJId","udp":true}
-  - {"type":"vmess","name":"v2rayse_test_2","server":"154.23.190.162","port":443,"uuid":"b9984674-f771-4e67-a198-c7e60720ba2c","alterId":0,"cipher":"auto","network":"ws","udp":true,"tls":false,"skip-cert-verify":false}
-  - {"type":"ssr","name":"defaultName_1","server":"20.239.49.44","port":59814,"cipher":"dummy","password":"3df57276-03ef-45cf-bdd4-4edb6dfaa0ef","protocol":"origin","obfs":"plain","group":"https://v2rayse.com"}
-  - {"type":"trojan","name":"v2rayse_test_3","server":"ca-trojan.bonds.id","port":443,"password":"bc7593fe-0604-4fbe-a70bYWVzLTI1Ni1nY206Q1VuZFNabllzUEtjdTaclWNFc1RmRBNk5NQU5KSnga3fa58ac5a3ef0-b4ab-11eb-b65e-1239d0255272","udp":true,"skip-cert-verify":true}
-  - {"type":"http","name":"defaultName_2","server":"124.15.12.24","port":251,"username":"username","password":"password"}
-  - {"type":"socks5","name":"defaultName_3","server":"124.15.12.24","port":2312}
-  - {"type":"hysteria","name":"Hys-1.2.3.4","server":"1.2.3.4","port":12854,"auth_str":"pekopeko","protocol":"udp","skip-cert-verify":true,"sni":"wechat.com","up":50,"down":250,"alpn":["h3"]}
-  - {"type":"hysteria2","name":"sgp-optimize-Hysteria2","server":"1.123.132.101","port":30336,"password":"45cf663d-cd77-4674-b1c0-7c2f29ac5d2f","skip-cert-verify":true,"sni":"bing.com"}
-  - {"type":"vless","name":"test","server":"1.2.3.4","port":7777,"uuid":"abc-def-ghi-fge-zsx","network":"tcp","tls":true}
-  - {"type":"vless","name":"sgp-normal-reality","server":"1.321.89.128","port":35448,"uuid":"79aa8a21-77c9-41c0-ae83-39436b81d658","network":"tcp","tls":true,"servername":"www.amazon.com","flow":"xtls-rprx-vision","reality-opts":{"public-key":"P0psdi3mjAxl3I-Ymu_55Ai389VGzf1gLGVWstnlIxI","short-id":"88"},"client-fingerprint":"chrome"}
-  - {"type":"ss","name":"sgp-ss-normal","server":"1.321.89.128","port":51443,"cipher":"aes-128-gcm","password":"c0d677c3-c74e-4fde-bdbe-d390908a7843","udp":true}
-  - {"type":"socks5","name":"defaultName_4","server":"1.2.3.4","port":123,"username":"username","password":"password"}
-
+  - type: ss
+    name: v2rayse_test_1
+    server: 198.57.27.218
+    port: 5004
+    cipher: aes-256-gcm
+    password: g5MeD6Ft3CWlJId
+    udp: true
+  - type: vmess
+    name: v2rayse_test_2
+    server: 154.23.190.162
+    port: 443
+    uuid: b9984674-f771-4e67-a198-c7e60720ba2c
+    alterId: 0
+    cipher: auto
+    network: ws
+    udp: true
+    tls: false
+    skip-cert-verify: false
+  - type: ssr
+    name: defaultName_1
+    server: 20.239.49.44
+    port: 59814
+    cipher: dummy
+    password: 3df57276-03ef-45cf-bdd4-4edb6dfaa0ef
+    protocol: origin
+    obfs: plain
+    group: https://v2rayse.com
+  - type: trojan
+    name: v2rayse_test_3
+    server: ca-trojan.bonds.id
+    port: 443
+    password: bc7593fe-0604-4fbe-a70bYWVzLTI1Ni1nY206Q1VuZFNabllzUEtjdTaclWNFc1RmRBNk5NQU5KSnga3fa58ac5a3ef0-b4ab-11eb-b65e-1239d0255272
+    udp: true
+    skip-cert-verify: true
+  - type: http
+    name: defaultName_2
+    server: 124.15.12.24
+    port: 251
+    username: username
+    password: password
+  - type: socks5
+    name: defaultName_3
+    server: 124.15.12.24
+    port: 2312
+  - type: hysteria
+    name: Hys-1.2.3.4
+    server: 1.2.3.4
+    port: 12854
+    auth_str: pekopeko
+    protocol: udp
+    skip-cert-verify: true
+    sni: wechat.com
+    up: 50
+    down: 250
+    alpn:
+      - h3
+  - type: hysteria2
+    name: sgp-optimize-Hysteria2
+    server: 1.123.132.101
+    port: 30336
+    password: 45cf663d-cd77-4674-b1c0-7c2f29ac5d2f
+    skip-cert-verify: true
+    sni: bing.com
+  - type: vless
+    name: test
+    server: 1.2.3.4
+    port: 7777
+    uuid: abc-def-ghi-fge-zsx
+    network: tcp
+    tls: true
+  - type: vless
+    name: sgp-normal-reality
+    server: 1.321.89.128
+    port: 35448
+    uuid: 79aa8a21-77c9-41c0-ae83-39436b81d658
+    network: tcp
+    tls: true
+    servername: www.amazon.com
+    flow: xtls-rprx-vision
+    reality-opts:
+      public-key: P0psdi3mjAxl3I-Ymu_55Ai389VGzf1gLGVWstnlIxI
+      short-id: "88"
+    client-fingerprint: chrome
+  - type: ss
+    name: sgp-ss-normal
+    server: 1.321.89.128
+    port: 51443
+    cipher: aes-128-gcm
+    password: c0d677c3-c74e-4fde-bdbe-d390908a7843
+    udp: true
+  - type: socks5
+    name: defaultName_4
+    server: 1.2.3.4
+    port: 123
+    username: username
+    password: password
 proxy-groups:
   - name: 🟢 Proxy
     type: select
     proxies:
       - ♻️ 自动选择
-      - 🇭🇰 香港
-      - 🇺🇸 美国
-      - 🇯🇵 日本
       - 🇸🇬 新加坡
-      - 🇰🇷 韩国
-      - 🇨🇳 台湾
       - 🚀 直接连接
   - name: ♻️ 自动选择
     type: url-test
@@ -53,47 +119,12 @@ proxy-groups:
     interval: 300
     tolerance: 50
     include-all: true
-  - name: 🇭🇰 香港
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-    filter: HongKong|HK|香港|🇭🇰
-    include-all: true
-  - name: 🇺🇸 美国
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-    filter: US|America|美|🇺🇸
-    include-all: true
-  - name: 🇯🇵 日本
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-    filter: JP|Japan|日本|🇯🇵
-    include-all: true
   - name: 🇸🇬 新加坡
     type: url-test
     url: http://www.gstatic.com/generate_204
     interval: 300
     tolerance: 50
     filter: Singapore|SG|新加坡|🇸🇬
-    include-all: true
-  - name: 🇰🇷 韩国
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-    filter: Korea|KR|韩国|🇰🇷
-    include-all: true
-  - name: 🇨🇳 台湾
-    type: url-test
-    url: http://www.gstatic.com/generate_204
-    interval: 300
-    tolerance: 50
-    filter: TW|Taiwan|台湾|🇨🇳|🇹🇼
     include-all: true
   - name: ⛔️ 广告拦截
     type: select
@@ -104,64 +135,34 @@ proxy-groups:
     type: select
     proxies:
       - 🟢 Proxy
-      - 🇺🇸 美国
-      - 🇯🇵 日本
       - 🇸🇬 新加坡
-      - 🇭🇰 香港
-      - 🇰🇷 韩国
-      - 🇨🇳 台湾
   - name: 📺 谷歌服务
     type: select
     proxies:
-      - 🇰🇷 韩国
-      - 🇨🇳 台湾
-      - 🇯🇵 日本
       - 🇸🇬 新加坡
-      - 🇭🇰 香港
-      - 🇺🇸 美国
       - 🟢 Proxy
   - name: Ⓜ️ 微软服务
     type: select
     proxies:
       - 🟢 Proxy
       - 🚀 直接连接
-      - 🇺🇸 美国
-      - 🇯🇵 日本
       - 🇸🇬 新加坡
-      - 🇭🇰 香港
-      - 🇰🇷 韩国
-      - 🇨🇳 台湾
   - name: 🤖 AIGC
     type: select
     proxies:
       - 🇸🇬 新加坡
       - 🟢 Proxy
-      - 🇺🇸 美国
-      - 🇯🇵 日本
-      - 🇭🇰 香港
-      - 🇰🇷 韩国
-      - 🇨🇳 台湾
   - name: 📲 电报信息
     type: select
     proxies:
       - 🟢 Proxy
-      - 🇺🇸 美国
-      - 🇯🇵 日本
       - 🇸🇬 新加坡
-      - 🇭🇰 香港
-      - 🇰🇷 韩国
-      - 🇨🇳 台湾
   - name: 🍎 苹果服务
     type: select
     proxies:
       - 🚀 直接连接
       - 🟢 Proxy
-      - 🇺🇸 美国
-      - 🇯🇵 日本
       - 🇸🇬 新加坡
-      - 🇭🇰 香港
-      - 🇰🇷 韩国
-      - 🇨🇳 台湾
   - name: 🚀 直接连接
     type: select
     proxies:
@@ -171,8 +172,6 @@ proxy-groups:
     proxies:
       - 🟢 Proxy
       - 🚀 直接连接
-  
-
 rule-providers:
   youtube:
     type: http
@@ -377,118 +376,88 @@ rule-providers:
     url: https://ruleset.skk.moe/Clash/ip/china_ip.txt
     path: ./rules/china_ip.txt
     interval: 86400
-  
 dns:
   enable: true
   ipv6: false
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
-  # 这些域名不返回 Fake IP，改善 NTP / STUN / 游戏主机 / 部分 UDP 应用的兼容性
   fake-ip-filter:
     - "*.lan"
     - "*.local"
     - "*.localdomain"
     - "*.localhost"
     - "*.home.arpa"
-    - "+.msftncsi.com"
-    - "+.msftconnecttest.com"
-    - "network-test.debian.org"
-    - "detectportal.firefox.com"
-    - "captive.apple.com"
-    - "resolver1.opendns.com"
-    - "+.ipv6.microsoft.com"
-    - "+.srv.nintendo.net"
-    - "+.stun.playstation.net"
-    - "xbox.*.microsoft.com"
-    - "+.xboxlive.com"
-    - "+.turn.twilio.com"
-    - "+.stun.twilio.com"
-    - "stun.syncthing.net"
-    - "stun.*.*"
-    - "stun.*.*.*"
-    - "controlplane.tailscale.com"
-    - "time.*.com"
-    - "time.*.gov"
-    - "time.*.edu.cn"
-    - "time.*.apple.com"
-    - "ntp.*.com"
-    - "+.time.edu.cn"
-    - "+.ntp.org.cn"
-    - "+.pool.ntp.org"
-    - "time1.cloud.tencent.com"
-    - "localhost.ptlogin2.qq.com"
-    - "localhost.sec.qq.com"
-    - "localhost.work.weixin.qq.com"
-    - "+.battlenet.com.cn"
-    - "+.blzstatic.cn"
-    - "+.battlenet.com"
-  # 国内 DNS 即可: 走代理的域名由远端节点解析，不会被污染影响
+    - +.msftncsi.com
+    - +.msftconnecttest.com
+    - network-test.debian.org
+    - detectportal.firefox.com
+    - captive.apple.com
+    - resolver1.opendns.com
+    - +.ipv6.microsoft.com
+    - +.srv.nintendo.net
+    - +.stun.playstation.net
+    - xbox.*.microsoft.com
+    - +.xboxlive.com
+    - +.turn.twilio.com
+    - +.stun.twilio.com
+    - stun.syncthing.net
+    - stun.*.*
+    - stun.*.*.*
+    - controlplane.tailscale.com
+    - time.*.com
+    - time.*.gov
+    - time.*.edu.cn
+    - time.*.apple.com
+    - ntp.*.com
+    - +.time.edu.cn
+    - +.ntp.org.cn
+    - +.pool.ntp.org
+    - time1.cloud.tencent.com
+    - localhost.ptlogin2.qq.com
+    - localhost.sec.qq.com
+    - localhost.work.weixin.qq.com
+    - +.battlenet.com.cn
+    - +.blzstatic.cn
+    - +.battlenet.com
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
   nameserver:
     - 223.5.5.5
     - 119.29.29.29
-
-  # 解析机场节点域名用的 DNS
   proxy-server-nameserver:
     - 223.5.5.5
     - 119.29.29.29
-
 rules:
-  # ===== 个人规则写在这里，越靠前优先级越高 =====
-  # - DOMAIN-SUFFIX,example.com,🟢 Proxy
-  # - PROCESS-NAME,Example,DIRECT
-
-  # YouTube 固定走「📺 谷歌服务」，避免出口地区漂移导致 Premium 状态异常 (需放在 CDN / 流媒体规则之前)
   - RULE-SET,youtube,📺 谷歌服务
-
-  # 广告 / 隐私跟踪 / 病毒 / 钓鱼域名拦截 (不想拦截的话把「⛔️ 广告拦截」切到直连)
   - RULE-SET,reject_domainset,⛔️ 广告拦截
   - RULE-SET,reject_non_ip,⛔️ 广告拦截
   - RULE-SET,reject_drop_non_ip,REJECT-DROP
-
-  # 测速网站 / 静态 CDN / 软件下载更新
   - RULE-SET,speedtest_domainset,🟢 Proxy
   - RULE-SET,cdn_domainset,🟢 Proxy
   - RULE-SET,cdn_non_ip,🟢 Proxy
   - RULE-SET,download_domainset,🟢 Proxy
   - RULE-SET,download_non_ip,🟢 Proxy
-
-  # 苹果服务
   - RULE-SET,icloud_private_relay_domainset,🍎 苹果服务
   - RULE-SET,apple_cdn_non_ip,🍎 苹果服务
   - RULE-SET,apple_cn_non_ip,🍎 苹果服务
   - RULE-SET,apple_services_non_ip,🍎 苹果服务
-  # 微软服务
   - RULE-SET,microsoft_cdn_non_ip,DIRECT
   - RULE-SET,microsoft_non_ip,Ⓜ️ 微软服务
-
-  # 国外流媒体
   - RULE-SET,stream_non_ip,🌍 国外媒体
   - RULE-SET,stream_ip,🌍 国外媒体
-  # Telegram
   - RULE-SET,telegram_non_ip,📲 电报信息
   - RULE-SET,telegram_ip,📲 电报信息
   - PROCESS-NAME,Telegram,📲 电报信息
-  # AI 服务 (OpenAI / Claude / Gemini 等)
   - RULE-SET,ai_non_ip,🤖 AIGC
-  # 其余 Google 域名与 YouTube 同区，保持账号地区一致 (置于 ai 之后，不影响 Gemini 分流)
   - RULE-SET,google,📺 谷歌服务
-
-  # 常见海外域名
   - RULE-SET,global_non_ip,🟢 Proxy
-  # 国内常见域名 / 直连域名 / 内网域名
   - RULE-SET,domestic_non_ip,DIRECT
   - RULE-SET,direct_non_ip,DIRECT
   - RULE-SET,lan_non_ip,DIRECT
-
-  # IP 规则
   - RULE-SET,reject_ip,REJECT-DROP
   - RULE-SET,lan_ip,DIRECT
   - RULE-SET,domestic_ip,DIRECT
   - RULE-SET,china_ip,DIRECT
-
-  # 以下规则会触发本地 DNS 解析
   - GEOIP,CN,DIRECT
   - MATCH,🐟 漏网之鱼
