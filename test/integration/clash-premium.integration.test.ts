@@ -126,7 +126,7 @@ describe('[Integration] Clash Premium Format Conversion', () => {
       const output = generator.generate(parseResult.proxies);
 
       // Rule providers work on premium
-      expect(output).toContain('rule-providers:');
+      expect(output).not.toContain('rule-providers:');
       // mihomo-only fields/groups must not appear
       expect(output).not.toContain('include-all');
       expect(output).not.toContain('unified-delay');

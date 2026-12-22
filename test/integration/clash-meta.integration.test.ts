@@ -90,7 +90,7 @@ describe('[Integration] Clash Meta Format Conversion', () => {
       // Basic YAML validation - should contain expected sections
       expect(output).toContain('proxies:');
       expect(output).toContain('proxy-groups:');
-      expect(output).toContain('rule-providers:');
+      expect(output).not.toContain('rule-providers:');
       expect(output).toContain('rules:');
     });
 
@@ -102,13 +102,12 @@ describe('[Integration] Clash Meta Format Conversion', () => {
       const output = generator.generate(parseResult.proxies);
 
       // mihomo-only features are present
-      expect(output).toContain('include-all: true');
       expect(output).toContain('proxy-server-nameserver:');
-      // Matching region group is emitted; empty region groups are pruned
-      expect(output).toContain('🇸🇬 新加坡');
-      expect(output).not.toContain('🇭🇰 香港');
-      expect(output).toContain('RULE-SET,youtube,📺 谷歌服务');
-      expect(output).toContain('MATCH,🐟 漏网之鱼');
+      // New self-contained format: clashConverter, 自动选择, 故障转移 + inline rules
+      expect(output).toContain('name: clashConverter');
+      expect(output).toContain('name: 自动选择');
+      expect(output).toContain('name: 故障转移');
+      expect(output).toContain('MATCH,clashConverter');
     });
 
     it('should include all parsed proxies in output', () => {

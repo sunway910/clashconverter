@@ -154,7 +154,7 @@ export function generateSimpleYaml(proxies: ProxyNode[], kernel: ClashKernel = '
   parts.push(generateProxyGroups(uniqueNames, kernel));
 
   // Generate rule providers (remote rulesets)
-  parts.push(generateRuleProviders());
+  // Inline rules are self-contained and require no external rule-providers
 
   // Generate DNS configuration
   parts.push(generateDnsConfig(kernel));
